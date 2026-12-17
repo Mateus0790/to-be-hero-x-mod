@@ -2,7 +2,7 @@ package dev.tobeherox.core;
 
 import java.util.UUID;
 
-/** Prints the same lines as horizon/herox-core/examples/golden.rs. */
+/** Prints the same lines as herox-core/examples/golden.rs. */
 public final class Golden {
     public static void main(String[] args) {
         UUID uuid = new UUID(0x0123456789abcdefL, 0x0123456789abcdefL);

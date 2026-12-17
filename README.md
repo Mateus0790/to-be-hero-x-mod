@@ -40,7 +40,7 @@ Os arquivos saem dos *artifacts* do GitHub Actions (aba **Actions** → build ma
 
 ```bash
 # regras (Rust) + paridade Rust × Java
-(cd horizon/herox-core && cargo test)
+(cd herox-core && cargo test)
 tools/check_parity.sh
 
 # Horizon (wasm)

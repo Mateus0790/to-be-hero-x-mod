@@ -3,7 +3,7 @@
 ## One rule set, three loaders
 
 ```
-horizon/herox-core   pure Rust rules (no dependencies, unit-tested)
+herox-core/          pure Rust rules (no dependencies, unit-tested)
 common/              the same rules in pure Java 17 (checked identical by tools/check_parity.sh)
 horizon/             Horizon mod (wasm), the primary target
 mc-common/           Minecraft glue shared by the Java ports (APIs identical in 1.20.1 and 1.21.1)

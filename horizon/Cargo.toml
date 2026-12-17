@@ -12,12 +12,11 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 # The pinned SDK's API crate, fetched into .horizon/sdk/ by any `cargo horizon-mod` command.
 horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
-# The game rules, without game access (tested with `cargo test` in herox-core/).
-herox-core = { path = "herox-core" }
+# The game rules, without game access (tested with `cargo test` in ../herox-core/).
+herox-core = { path = "../herox-core" }
 
 # A mod is its own project, not a member of the game's workspace.
 [workspace]
-exclude = ["herox-core"]
 
 # The SDK build this mod is made for: `cargo horizon-mod update` moves it.
 [package.metadata.horizon]

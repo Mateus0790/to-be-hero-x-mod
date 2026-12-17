@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * The game rules, a line-by-line mirror of {@code horizon/herox-core/src/lib.rs}. The golden test
+ * The game rules, a line-by-line mirror of {@code herox-core/src/lib.rs}. The golden test
  * ({@code tools/check_parity.sh}) checks both produce the same commands.
  */
 public final class Rules {
