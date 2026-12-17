@@ -1,0 +1,24 @@
+[package]
+name = "mod-tobeherox"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "To Be Hero X for Horizon: Trust Value, Fear and the heroes' powers."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# The pinned SDK's API crate, fetched into .horizon/sdk/ by any `cargo horizon-mod` command.
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+# The game rules, without game access (tested with `cargo test` in herox-core/).
+herox-core = { path = "herox-core" }
+
+# A mod is its own project, not a member of the game's workspace.
+[workspace]
+exclude = ["herox-core"]
+
+# The SDK build this mod is made for: `cargo horizon-mod update` moves it.
+[package.metadata.horizon]
+sdk = "1a850434fb403e9f03915a25296b8044f6eb291e"

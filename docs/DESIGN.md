@@ -1,0 +1,67 @@
+# Design
+
+## One rule set, three loaders
+
+```
+horizon/herox-core   pure Rust rules (no dependencies, unit-tested)
+common/              the same rules in pure Java 17 (checked identical by tools/check_parity.sh)
+horizon/             Horizon mod (wasm), the primary target
+mc-common/           Minecraft glue shared by the Java ports (APIs identical in 1.20.1 and 1.21.1)
+neoforge/            NeoForge 1.21.1 entry point
+forge/               Forge 1.20.1 entry point
+tools/gen_assets.py  generates textures, models, lang, tags and recipes for all three
+```
+
+Every power is a **plan**: a list of vanilla commands run silently *as the player* with
+permission level 2. The rules decide the plan; each loader only runs it. That is why the
+Horizon mod and the Java ports behave the same, and why `check_parity.sh` can prove it:
+it prints every plan for 9 heroes × a grid of Trust/Fear/mode/roll values from Rust and from
+Java and diffs them (17,664 lines).
+
+## Numbers
+
+| Rule | Value |
+|---|---|
+| Starting Trust | 100 |
+| Max Trust / Fear | 999,999 |
+| Villain at Fear ≥ | 50 |
+| X needs Trust ≥ | 1,000 and rank #1 |
+| Seen by villagers (24 blocks) | +2 Trust every 30 s |
+| Fear decay | −1 every 60 s |
+| Death | lose max(Trust/10, 5), never below 0 |
+| Villain kills | only half the positive Trust |
+| Tiers | 0: <100 · 1: <1,000 · 2: <10,000 · 3: 10,000+ (powers scale with tier) |
+| Cooldowns | Nice, Ahu 15 s · Lucky Cyan, Ghostblade, Johnny 20 s · Queen, Dragon Boy, Loli 25 s · X 30 s |
+
+### Kills
+
+| Victim | Trust | Fear |
+|---|---|---|
+| Ender Dragon, Wither | +500 | |
+| Warden | +200 | |
+| Elder Guardian | +100 | |
+| Ravager, Evoker | +25 | |
+| Pillager, Vindicator, Illusioner, Witch, Vex | +15 | |
+| Piglin Brute, Breeze, Creaking | +12 | |
+| Common hostiles | +5 | |
+| Villager, Wandering Trader | −50 | +25 |
+| Iron/Snow/Copper Golem | −30 | +15 |
+| Player | −30 | +20 |
+| Pets (cat, wolf, parrot, horse, fox, allay, …) | −10 | +5 |
+
+## Commands
+
+| Command | |
+|---|---|
+| `/herox` or `/herox help` | help |
+| `/herox status` | your Trust, Fear, standing, tier, hero, rank |
+| `/herox ranking` | the top 10 |
+| `/herox power` | use your hero's power (same as the emblem) |
+| `/herox choose <hero>` | pick a hero and receive the emblem (`x` only for the crowned X) |
+| `/herox trust <player> <n>` / `/herox fear <player> <n>` | ops: set values |
+
+## Data
+
+Horizon: a player attachment (`trust`, `fear`, `hero`, `mode`), copied on death.
+Java ports: the `tobeherox` compound in the player's persistent data, copied on respawn.
+The `herox_trust` scoreboard is a mirror for display; the attachment/persistent data is the truth.

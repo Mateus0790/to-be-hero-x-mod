@@ -1,0 +1,12 @@
+target/
+.horizon/
+*.wasm
+build/
+.gradle/
+run/
+runs/
+out/
+.idea/
+*.iml
+.vscode/
+.DS_Store

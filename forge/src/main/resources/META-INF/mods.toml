@@ -1,0 +1,28 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+
+[[mods]]
+modId = "tobeherox"
+version = "${mod_version}"
+displayName = "To Be Hero X"
+authors = "To Be Hero X mod contributors"
+credits = "Based on To Be Hero X by Li Haoling (Bilibili, Aniplex). Fan-made, not affiliated with them."
+description = '''
+A fan mod based on the anime To Be Hero X: power comes from the trust people place in you.
+Trust Value, Fear Value, the ten hero emblems, the top-10 ranking and the crown of X.
+'''
+
+[[dependencies.tobeherox]]
+modId = "forge"
+mandatory = true
+versionRange = "${forge_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.tobeherox]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"

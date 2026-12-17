@@ -1,0 +1,9 @@
+[package]
+name = "herox-core"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Game rules of the To Be Hero X fan mod: Trust Value, Fear Value, ranks and hero powers. No dependencies, so it is tested without the game."
+
+[dependencies]
