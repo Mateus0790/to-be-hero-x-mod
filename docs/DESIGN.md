@@ -40,7 +40,7 @@ Java and diffs them (17,664 lines).
 |---|---|
 | Starting Trust | 100 |
 | Max Trust / Fear | 999,999 |
-| Villain at Fear ≥ | 50 |
+| Villain at | Fear ≥ 50 and Fear > Trust |
 | X needs Trust ≥ | 1,000 and rank #1 |
 | Seen by villagers (24 blocks) | +2 Trust every 30 s |
 | Fear decay | −1 every 60 s |

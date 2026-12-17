@@ -11,7 +11,7 @@ Spoilers for season 1.
 | Everyone's **Trust Value** is shown on their wrist; it is how much the public believes in them. | well sourced | `herox_trust` scoreboard (tab list) + Trust Meter item + action bar. |
 | Heroes' powers come **from** public trust. Zero trust → no powers. | well sourced | Trust ≤ 0 → *Powerless*, emblems refuse to work (`NoTrust`). |
 | Trust is earned by being **seen** saving people; heroes perform for the public. | well sourced | Kill hostile mobs (more for bosses/raids); +2 every 30 s while villagers are within 24 blocks. |
-| **Fear Value** creates villains (the *Spotlight Organization* exploits it). | well sourced, mechanics vague | Hurting villagers/golems/players/pets gives Fear; Fear ≥ 50 → *Villain*: your powers spread Darkness. Fear decays 1 every 60 s. |
+| **Fear Value** creates villains (the *Spotlight Organization* exploits it). | well sourced, mechanics vague | Hurting villagers/golems/players/pets gives Fear; Fear ≥ 50 and above Trust → *Villain*: your powers spread Darkness. Fear decays 1 every 60 s. |
 | Heroes compete in a **top-10 ranking**; #1 is called **X**. | well sourced | `/herox ranking`; the top player with ≥ 1000 Trust is crowned X, only X can use the X emblem. Losing first place takes the emblem's power away. |
 | Lin Ling inherits the **Nice** persona (Nice 2.0) via a fabricated story; trust makes the lie real. | well sourced | An X who loses the crown falls back to Nice. Using any emblem with no hero picked makes it your hero. |
 

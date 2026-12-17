@@ -342,4 +342,56 @@ public final class HeroGameTests {
         leave(helper, player);
         helper.succeed();
     }
+
+    // --- the once-a-second systems -----------------------------------------------------------
+    // They run every 30 s (public watch) and 60 s (fear decay) of server time, so these tests wait.
+
+    /** Being seen by villagers earns Trust. */
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "public_watch", timeoutTicks = 800)
+    public static void villagersWatchingEarnTrust(GameTestHelper helper) {
+        ServerPlayer player = player(helper, 100, 0, Hero.NICE);
+        Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(4, 1, 4));
+        villager.setNoAi(true);
+        helper.succeedWhen(() -> {
+            int trust = HeroService.load(player).trust;
+            check(helper, trust >= 102, "no Trust from being watched yet (" + trust + ")");
+            leave(helper, player);
+        });
+    }
+
+    /** Fear fades with time. */
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "fear_decay", timeoutTicks = 1400)
+    public static void fearFades(GameTestHelper helper) {
+        ServerPlayer player = player(helper, 100, 10, Hero.NICE);
+        helper.succeedWhen(() -> {
+            int fear = HeroService.load(player).fear;
+            check(helper, fear < 10, "Fear hasn't faded yet (" + fear + ")");
+            leave(helper, player);
+        });
+    }
+
+    /** A player holding X's title without being #1 with 1000 Trust goes back to Nice. */
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "dethroned", timeoutTicks = 100)
+    public static void aDethronedXBecomesNice(GameTestHelper helper) {
+        ServerPlayer player = player(helper, 500, 0, Hero.X);
+        helper.succeedWhen(() -> {
+            check(helper, HeroService.load(player).hero == Hero.NICE, "still X without the crown");
+            leave(helper, player);
+        });
+    }
+
+    /** A villain's power spreads Darkness to the people around. */
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "villain")
+    public static void villainsSpreadFear(GameTestHelper helper) {
+        ServerPlayer villain = player(helper, 40, 60, Hero.NICE); // Fear >= 50 and above Trust
+        ServerPlayer bystander = player(helper, 100, 0, Hero.NICE);
+        Vec3 near = helper.absoluteVec(new Vec3(12.5, 1, 4.5)); // 4 blocks away
+        bystander.moveTo(near.x, near.y, near.z, 0, 0);
+        HeroService.usePower(villain, Hero.NICE);
+        check(helper, bystander.hasEffect(MobEffects.DARKNESS), "the bystander isn't afraid (no darkness)");
+        check(helper, !villain.hasEffect(MobEffects.DARKNESS), "the villain frightened himself");
+        leave(helper, villain);
+        leave(helper, bystander);
+        helper.succeed();
+    }
 }
