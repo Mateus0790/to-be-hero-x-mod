@@ -1,8 +1,20 @@
 # Changelog
 
-## Unreleased
+## v0.2.0
 
-Poderes dos heróis revisados com a wiki de *To Be Hero X* / hero powers reviewed against the wiki.
+Os poderes dos heróis refeitos com a wiki de *To Be Hero X*, e os 12 poderes do X. / Hero powers rebuilt from the *To Be Hero X* wiki, and X's 12 powers.
+
+**Downloads**
+
+| Arquivo / file | Para / for |
+|---|---|
+| `tobeherox-0.2.0.hmod` | Horizon (Minecraft 26.3 em Rust) — mod principal / primary |
+| `tobeherox-neoforge-1.21.1-0.2.0.jar` | NeoForge 1.21.1 → pasta `mods/` |
+| `tobeherox-forge-1.20.1-0.2.0.jar` | Forge 1.20.1 → pasta `mods/` |
+
+**X**: agache + use o emblema para escolher o poder; use para ativar. / sneak + use the emblem to choose a power; use to cast it.
+
+**Mudanças / changes**
 
 - **Nice**: armadura dourada, aura dourada que aumenta a força e soco com as manoplas. / golden armor, golden strength aura and gauntlet punch.
 - **Lucky Cyan**: sem aleatoriedade nem raios; flechas que nunca erram, barreira de spray, sorte para quem está perto e o ioiô que revela inimigos. / nothing random, no lightning; arrows that never miss, spray barrier, luck for nearby players, locating yo-yo.
@@ -13,7 +25,7 @@ Poderes dos heróis revisados com a wiki de *To Be Hero X* / hero powers reviewe
 - **Johnny**: Little Johnny lança bumerangue e bomba de fumaça; Big Johnny é imune ao Medo. / boomerang and smoke bomb; Big Johnny Fear-proof.
 - **Ahu**: personas acrobata (machado), caratê e cuspidor de fogo. / acrobat (axe), karate and fire-breather personas.
 - **X**: os 12 poderes da wiki, escolhidos com agachar + usar: Sombra, Papel, Moeda certeira, Conversão de energia, Matéria em espada, Manifestação de imagem, Teletransporte (com amigos), Forma 2D, Prisão 2D, Campo de batalha 2D, Mundo 2D e Tesserato 4D (onisciência e o tempo passa). Novas dimensões `tobeherox:paper_world` e `tobeherox:tesseract`; o Medo não corrompe os poderes do X; recarga por poder. / all 12 wiki powers, chosen with sneak + use; new dimensions; Fear doesn't corrupt X; per-ability cooldowns.
-- Correção: `SmokeCommands.java` desatualizado fazia o CI falhar. / fix: stale generated `SmokeCommands.java` failed CI.
+- Correção: o CI voltou a passar (arquivo gerado desatualizado e scripts sem permissão de execução). / fix: CI green again (stale generated file, scripts lost their executable bit).
 
 ## v0.1.0
 

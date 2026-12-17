@@ -30,9 +30,9 @@ Alternative ports: **NeoForge 1.21.1** and **Forge 1.20.1**. All three share one
 
 | Plataforma | Arquivo | Onde colocar |
 |---|---|---|
-| Horizon (26.3) | `tobeherox-0.1.0.hmod` (gerado por `cargo horizon-mod build --wasm`) | instale pelo launcher do Horizon / pasta de mods |
-| NeoForge 1.21.1 | `tobeherox-neoforge-1.21.1-0.1.0.jar` | `mods/` |
-| Forge 1.20.1 | `tobeherox-forge-1.20.1-0.1.0.jar` | `mods/` |
+| Horizon (26.3) | `tobeherox-0.2.0.hmod` (gerado por `cargo horizon-mod build --wasm`) | instale pelo launcher do Horizon / pasta de mods |
+| NeoForge 1.21.1 | `tobeherox-neoforge-1.21.1-0.2.0.jar` | `mods/` |
+| Forge 1.20.1 | `tobeherox-forge-1.20.1-0.2.0.jar` | `mods/` |
 
 Os arquivos saem dos *artifacts* do GitHub Actions (aba **Actions** → build mais recente).
 
