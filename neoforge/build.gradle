@@ -12,14 +12,35 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 // Shared code: the rules (common/) and the Minecraft glue (mc-common/), the same sources the Forge port uses.
 sourceSets.main.java.srcDirs += ['../common/src/main/java', '../mc-common/src/main/java']
 
+// In-game tests (mc-common/src/gametest), shared with the other loader; never in the released jar.
+sourceSets {
+    gametest {
+        java.srcDir '../mc-common/src/gametest/java' // plus this loader's own src/gametest/java
+        resources.srcDir '../mc-common/src/gametest/resources'
+    }
+}
+dependencies {
+    gametestImplementation sourceSets.main.output
+}
+
 neoForge {
     version = project.neo_version
+    addModdingDependenciesTo sourceSets.gametest
     runs {
         client { client() }
         server { server(); programArgument '--nogui' }
+        // ./gradlew runGameTestServer: runs HeroGameTests and exits with the number of failures.
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gametest
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
     }
     mods {
-        "${mod_id}" { sourceSet(sourceSets.main) }
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.gametest)
+        }
     }
 }
 

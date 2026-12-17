@@ -48,9 +48,13 @@ cargo install --locked --git https://github.com/horizon-rust/horizon \
   --rev 7ec3f5b46c2cd06bff377e8080bffef3e7edff19 cargo-horizon-mod
 (cd horizon && cargo horizon-mod build --wasm)
 
-# NeoForge / Forge (JDK 21)
+# NeoForge / Forge (JDK 21; Forge also needs JDK 17, Gradle can download it)
 (cd neoforge && ./gradlew build)   # build/libs/
 (cd forge && ./gradlew build)
+
+# testes dentro do jogo / in-game tests (servidor real, sai com o nº de falhas)
+(cd neoforge && ./gradlew runGameTestServer)
+(cd forge && ./gradlew runGameTestServer)
 ```
 
 Texturas/modelos/idiomas são gerados por `python3 tools/gen_assets.py` (já estão commitados).
@@ -79,11 +83,12 @@ and uploads the files as workflow artifacts.
 
 ### Status
 
-| Part | Checked |
+| Part | Checked by CI on every push |
 |---|---|
-| Rules (`herox-core`) | 14 unit tests pass |
+| Rules (`herox-core`) | 14 unit tests |
 | Rust ↔ Java parity | identical output on 17,664 lines |
-| Horizon mod, NeoForge and Forge ports | built by CI; not yet play-tested in game — reports welcome |
+| NeoForge 1.21.1 and Forge 1.20.1 | built, then **21 in-game tests** on a real server: a mock player uses every hero's power next to a zombie (effects, wolves, damage), kills/death move Trust and Fear, `/herox` works, the recipe loads, and all 357 commands the rules can produce parse with that version's command parser |
+| Horizon (26.3) | builds the `.hmod` package; not play-tested in game yet — reports welcome |
 
 ---
 

@@ -9,8 +9,21 @@ horizon/             Horizon mod (wasm), the primary target
 mc-common/           Minecraft glue shared by the Java ports (APIs identical in 1.20.1 and 1.21.1)
 neoforge/            NeoForge 1.21.1 entry point
 forge/               Forge 1.20.1 entry point
+mc-common/src/gametest  in-game tests shared by both Java ports (+ each loader's src/gametest)
 tools/gen_assets.py  generates textures, models, lang, tags and recipes for all three
+tools/gen_gametest_data.py  generates the tests' command list and test room
 ```
+
+## Tests
+
+1. `herox-core`: unit tests of the rules.
+2. `tools/check_parity.sh`: the Java rules print exactly what the Rust rules print.
+3. `./gradlew runGameTestServer` (NeoForge and Forge): a game test server loads the mod and runs
+   `HeroGameTests`. A mock player uses each hero's power next to a zombie and the test checks the
+   result in the world; other tests cover refusals, cooldowns, kills, death, `/herox` and the
+   recipe. `everyCommandParses` runs every command the rules can produce through that Minecraft
+   version's command parser, which is how a command written for one version is caught on another.
+   The server's exit code is the number of failed tests, so CI fails on any of them.
 
 Every power is a **plan**: a list of vanilla commands run silently *as the player* with
 permission level 2. The rules decide the plan; each loader only runs it. That is why the

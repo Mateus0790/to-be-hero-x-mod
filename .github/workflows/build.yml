@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   rules:
-    name: Rules (Rust tests + Rust/Java parity)
+    name: Rules (Rust tests, Rust/Java parity, generated files)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -17,6 +17,14 @@ jobs:
       - run: cargo test
         working-directory: herox-core
       - run: tools/check_parity.sh
+      - name: Generated files are up to date
+        run: |
+          pip install --quiet pillow
+          python3 tools/gen_assets.py > /dev/null
+          python3 tools/gen_gametest_data.py > /dev/null
+          # PNG bytes depend on the Pillow version; everything else must match exactly.
+          git diff --exit-code -- . ':(exclude)*.png' \
+            || { echo "::error::run tools/gen_assets.py and tools/gen_gametest_data.py and commit"; exit 1; }
 
   horizon:
     name: Horizon (wasm)
@@ -52,6 +60,10 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew build --no-daemon
+        working-directory: ${{ matrix.loader }}
+      # In-game tests: a real server with the mod, a mock player using every power.
+      # The server exits with the number of failed tests.
+      - run: ./gradlew runGameTestServer --no-daemon
         working-directory: ${{ matrix.loader }}
       - uses: actions/upload-artifact@v4
         with:

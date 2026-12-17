@@ -5,6 +5,7 @@ import dev.tobeherox.mc.EmblemItem;
 import dev.tobeherox.mc.HeroCommands;
 import dev.tobeherox.mc.HeroService;
 import dev.tobeherox.mc.TrustMeterItem;
+import net.minecraftforge.event.RegisterGameTestsEvent;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
@@ -64,6 +65,14 @@ public final class ToBeHeroX {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(modBus);
         TABS.register(modBus);
+        // The in-game tests live in the gametest source set, which only the test runs load.
+        modBus.addListener((RegisterGameTestsEvent e) -> {
+            try {
+                e.register(Class.forName("dev.tobeherox.gametest.HeroGameTests"));
+            } catch (ClassNotFoundException notATestRun) {
+                // A normal game: no tests to register.
+            }
+        });
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> HeroCommands.register(e.getDispatcher()));
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent e) -> {
             if (e.phase != TickEvent.Phase.END) return;
