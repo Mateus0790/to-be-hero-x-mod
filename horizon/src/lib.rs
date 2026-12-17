@@ -102,9 +102,8 @@ fn save(host: &mut dyn ServerHost, uuid: u128, data: HeroData) {
 
 /// Runs `line` as the player, silently, with game-master permission (the mod's own effects).
 fn run_as(host: &mut dyn ServerHost, player: PlayerRef, line: &str) -> bool {
-    player
-        .entity()
-        .run_command_silent(host, line, PermissionLevel::Gamemasters)
+    // The published SDK (7ec3f5b) has no run_command_silent yet; switch to it once an SDK ships it.
+    player.entity().run_command(host, line, PermissionLevel::Gamemasters)
 }
 
 fn tell(host: &mut dyn ServerHost, player: PlayerRef, msg: &Msg) {
