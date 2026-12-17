@@ -18,7 +18,7 @@ Alternative ports: **NeoForge 1.21.1** and **Forge 1.20.1**. All three share one
 - **Valor de Confiança (Trust)** — começa em 100, aparece na lista de jogadores (Tab), na action bar e no *Medidor de Confiança*. Sem confiança, sem poderes.
 - **Valor de Medo (Fear)** — machucar aldeões, golens, jogadores ou pets gera Medo. Com Medo ≥ 50 e maior que a sua Confiança você vira **Vilão**: seus poderes espalham Escuridão.
 - **Ganhar confiança** — mate monstros (chefes e invasões valem muito mais) e seja *visto*: aldeões por perto dão +2 a cada 30 s.
-- **Ranking top 10** — `/herox ranking`. O 1º lugar com ≥ 1000 de Trust é coroado **X**; só X usa o emblema de X.
+- **Ranking top 10** — `/herox ranking`. O 1º lugar com ≥ 1000 de Trust é coroado **X**; só X usa o emblema de X, com os 12 poderes do X da wiki (agache + use para escolher o poder).
 - **9 emblemas de herói** — Nice, Lucky Cyan, Queen, Ghostblade, Dragon Boy, Loli, Johnny, Ahu e X. Clique direito usa o poder (veja a tabela em [LORE](docs/LORE.md#the-heroes)). Os poderes crescem em 4 níveis de confiança.
 - Texturas originais (feitas por script), idiomas pt-BR e en-US.
 
@@ -68,7 +68,7 @@ Texturas/modelos/idiomas são gerados por `python3 tools/gen_assets.py` (já est
 - **Trust Value** — starts at 100; shown in the tab list, the action bar and the *Trust Meter*. No trust, no powers.
 - **Fear Value** — hurting villagers, golems, players or pets builds Fear. At Fear ≥ 50 and above your Trust you are a **Villain**: your powers spread Darkness.
 - **Earning trust** — kill monsters (bosses and raids are worth far more) and be *seen*: villagers nearby give +2 every 30 s.
-- **Top-10 ranking** — `/herox ranking`. The #1 player with ≥ 1000 Trust is crowned **X**; only X can use the X emblem.
+- **Top-10 ranking** — `/herox ranking`. The #1 player with ≥ 1000 Trust is crowned **X**; only X can use the X emblem, with X's 12 wiki powers (sneak + use to choose one).
 - **9 hero emblems** — Nice, Lucky Cyan, Queen, Ghostblade, Dragon Boy, Loli, Johnny, Ahu and X. Right-click uses the power (see [LORE](docs/LORE.md#the-heroes)). Powers scale over 4 trust tiers.
 - Original, script-generated textures; English and Brazilian Portuguese.
 

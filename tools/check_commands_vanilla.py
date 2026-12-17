@@ -23,6 +23,7 @@ import subprocess
 import sys
 import tempfile
 import urllib.request
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -51,7 +52,8 @@ def server_jar(version, workdir):
 
 
 def data_pack_format(jar):
-    out = subprocess.run(["unzip", "-p", jar, "version.json"], check=True, capture_output=True, text=True).stdout
+    with zipfile.ZipFile(jar) as z:  # no `unzip` needed (works on Windows too)
+        out = z.read("version.json").decode("utf-8")
     return json.loads(out)["pack_version"]["data_major"]
 
 
@@ -63,7 +65,13 @@ def write_pack(world, fmt, cmds):
         json.dump({"pack": {"description": "To Be Hero X command check", "min_format": fmt, "max_format": fmt}}, f)
     tag_dir = os.path.join(pack, "data", "tobeherox", "tags", "entity_type")
     os.makedirs(tag_dir)
-    shutil.copy(os.path.join(ROOT, "horizon", "data", "tobeherox", "tags", "entity_type", "hostile.json"), tag_dir)
+    horizon_data = os.path.join(ROOT, "horizon", "data", "tobeherox")
+    for name in sorted(os.listdir(os.path.join(horizon_data, "tags", "entity_type"))):
+        shutil.copy(os.path.join(horizon_data, "tags", "entity_type", name), tag_dir)
+    # X's predicate and dimensions: a file 26.3 can't read makes the whole pack fail to load, which
+    # the control function below catches, so this also checks their format.
+    for folder in ("predicate", "dimension"):
+        shutil.copytree(os.path.join(horizon_data, folder), os.path.join(pack, "data", "tobeherox", folder))
     # A control: this one must be refused, which proves the pack loaded and refusals are seen.
     with open(os.path.join(pack, "data", NS, "function", "control.mcfunction"), "w") as f:
         f.write("this_is_not_a_command\n")

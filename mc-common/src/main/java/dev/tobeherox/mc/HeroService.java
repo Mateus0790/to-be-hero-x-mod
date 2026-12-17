@@ -133,19 +133,30 @@ public final class HeroService {
             tell(player, refusal.message().color("red"));
             return;
         }
+        // Sneak + use: X picks his next ability instead of using one (no cooldown).
+        if (player.isShiftKeyDown()) {
+            Rules.PowerPlan select = Rules.selectPlan(data.hero, data);
+            if (select != null) {
+                for (String line : select.commands) runAs(player, line);
+                data.mode = select.nextMode;
+                save(player, data);
+                return;
+            }
+        }
         long ready = READY_AT.getOrDefault(player.getUUID(), 0L);
         if (ticks < ready) {
             long left = (ready - ticks + 19) / 20;
             tell(player, new Msg("msg.tobeherox.cooldown", "Your power returns in %s s.").arg(left).color("red"));
             return;
         }
+        int usedMode = data.mode;
         Rules.PowerPlan plan = Rules.powerPlan(data.hero, data, player.getUUID(), RANDOM.nextInt() & 0xFFFFFFFFL);
         for (String line : plan.commands) runAs(player, line);
         if (plan.nextMode != data.mode) {
             data.mode = plan.nextMode;
             save(player, data);
         }
-        READY_AT.put(player.getUUID(), ticks + data.hero.cooldownSeconds() * 20L);
+        READY_AT.put(player.getUUID(), ticks + Rules.powerCooldownSeconds(data.hero, usedMode) * 20L);
     }
 
     // --- commands --------------------------------------------------------------------------
@@ -283,6 +294,10 @@ public final class HeroService {
     }
 
     private static void everySecond(MinecraftServer server, long seconds) {
+        // X's timed powers (folded paper, open dimensions) run once a second as the server.
+        for (String line : Rules.worldSecondCommands()) {
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), line);
+        }
         List<Rules.Entry<ServerPlayer>> ranked = ranked(server);
         Rules.Entry<ServerPlayer> top = Rules.crowned(ranked);
         String now = top == null ? null : top.name;

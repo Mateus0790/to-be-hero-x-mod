@@ -31,6 +31,8 @@ def commands():
             cmds.add(line[2:])
         elif line.startswith("setup "):
             cmds.add(line[len("setup "):])
+        elif line.startswith("sneaking "):
+            cmds.add(line[len("sneaking "):])
     for hero in HEROES:
         cmds.add(f"give @s tobeherox:{hero}_emblem 1")
     cmds.add("give @s tobeherox:trust_meter 1")

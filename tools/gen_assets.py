@@ -171,7 +171,35 @@ LANG = {
         "power.tobeherox.ahu.acrobat": "Ahu, the acrobat persona!",
         "power.tobeherox.ahu.karate": "Ahu, the karate persona!",
         "power.tobeherox.ahu.fire": "Ahu, the fire-breather persona!",
-        "power.tobeherox.x": "Ideogenesis: with a snap, X rewrites reality.",
+        "power.tobeherox.x.shadow": "Shadow: with a snap, X flattens his enemies into the ground.",
+        "power.tobeherox.x.paper": "Paper: with a snap, X's enemies are folded like paper.",
+        "power.tobeherox.x.coin": "Coin trickshot: a perfectly calculated ricochet, full of force.",
+        "power.tobeherox.x.energy": "Energy conversion: shots become cans, a coin becomes a shield.",
+        "power.tobeherox.x.matter": "Matter: with a snap, the vehicle becomes a sword.",
+        "power.tobeherox.x.no_matter": "Nothing to reshape: bring a minecart or a boat within 8 blocks.",
+        "power.tobeherox.x.image": "Image manifestation: a Thundersteed leaps out of the picture.",
+        "power.tobeherox.x.no_image": "No image to pull from: stand within 16 blocks of a painting or an item frame.",
+        "power.tobeherox.x.teleport": "Teleport: with a snap, X is somewhere else, and so are his friends.",
+        "power.tobeherox.x.form2d": "2D form: X becomes a picture on the wall. Nothing can touch him.",
+        "power.tobeherox.x.busy": "A dimension is already open. Wait for it to close.",
+        "power.tobeherox.x.prison": "2D prison: X's enemies are trapped in a flat world for 20 s.",
+        "power.tobeherox.x.battlespace": "Battlespace: the fight moves into a 2D arena. The world outside is spared.",
+        "power.tobeherox.x.tesseract": "4D tesseract: X sees the past and the present, and opens the 4th dimension.",
+        "power.tobeherox.x.world2d": "2D world: with a snap, the world goes flat. Snap again to return.",
+        "power.tobeherox.x.world3d": "3D again: with a snap, the world regains its depth.",
+        "msg.tobeherox.x.closed": "The dimension closes. Back to the 3D world.",
+        "ability.tobeherox.x.shadow": "X power 1/12: Shadow. Sneak + use the emblem to change.",
+        "ability.tobeherox.x.paper": "X power 2/12: Paper. Sneak + use the emblem to change.",
+        "ability.tobeherox.x.coin": "X power 3/12: Coin trickshot. Sneak + use the emblem to change.",
+        "ability.tobeherox.x.energy": "X power 4/12: Energy conversion. Sneak + use the emblem to change.",
+        "ability.tobeherox.x.matter": "X power 5/12: Matter into a sword. Sneak + use the emblem to change.",
+        "ability.tobeherox.x.image": "X power 6/12: Image manifestation. Sneak + use the emblem to change.",
+        "ability.tobeherox.x.teleport": "X power 7/12: Teleport. Sneak + use the emblem to change.",
+        "ability.tobeherox.x.form2d": "X power 8/12: 2D form. Sneak + use the emblem to change.",
+        "ability.tobeherox.x.prison": "X power 9/12: 2D prison. Sneak + use the emblem to change.",
+        "ability.tobeherox.x.battlespace": "X power 10/12: Battlespace. Sneak + use the emblem to change.",
+        "ability.tobeherox.x.world2d": "X power 11/12: 2D world. Sneak + use the emblem to change.",
+        "ability.tobeherox.x.tesseract": "X power 12/12: 4D tesseract. Sneak + use the emblem to change.",
         "power.tobeherox.villain": "Your power feeds on Fear. Those around you tremble.",
     },
     "pt_br": {
@@ -220,7 +248,35 @@ LANG = {
         "power.tobeherox.ahu.acrobat": "Ahu, a persona acrobata!",
         "power.tobeherox.ahu.karate": "Ahu, a persona de caratê!",
         "power.tobeherox.ahu.fire": "Ahu, a persona cuspidora de fogo!",
-        "power.tobeherox.x": "Ideogênese: com um estalar de dedos, o X reescreve a realidade.",
+        "power.tobeherox.x.shadow": "Sombra: com um estalar de dedos, o X achata os inimigos no chão.",
+        "power.tobeherox.x.paper": "Papel: com um estalar de dedos, os inimigos do X são dobrados como papel.",
+        "power.tobeherox.x.coin": "Moeda certeira: um ricochete calculado à perfeição, cheio de força.",
+        "power.tobeherox.x.energy": "Conversão de energia: os disparos viram latas, uma moeda vira escudo.",
+        "power.tobeherox.x.matter": "Matéria: com um estalar de dedos, o veículo vira uma espada.",
+        "power.tobeherox.x.no_matter": "Nada para remodelar: traga um carrinho de mina ou um barco a até 8 blocos.",
+        "power.tobeherox.x.image": "Manifestação de imagem: um Thundersteed salta para fora da imagem.",
+        "power.tobeherox.x.no_image": "Nenhuma imagem por perto: fique a até 16 blocos de uma pintura ou moldura.",
+        "power.tobeherox.x.teleport": "Teletransporte: com um estalar de dedos, o X está em outro lugar, e os amigos dele também.",
+        "power.tobeherox.x.form2d": "Forma 2D: o X vira uma imagem na parede. Nada consegue tocá-lo.",
+        "power.tobeherox.x.busy": "Já há uma dimensão aberta. Espere ela fechar.",
+        "power.tobeherox.x.prison": "Prisão 2D: os inimigos do X ficam presos num mundo plano por 20 s.",
+        "power.tobeherox.x.battlespace": "Campo de batalha 2D: a luta vai para uma arena 2D. O mundo lá fora é poupado.",
+        "power.tobeherox.x.tesseract": "Tesserato 4D: o X vê o passado e o presente e abre a 4ª dimensão.",
+        "power.tobeherox.x.world2d": "Mundo 2D: com um estalar de dedos, o mundo fica plano. Estale de novo para voltar.",
+        "power.tobeherox.x.world3d": "3D de novo: com um estalar de dedos, o mundo recupera a profundidade.",
+        "msg.tobeherox.x.closed": "A dimensão se fecha. De volta ao mundo 3D.",
+        "ability.tobeherox.x.shadow": "Poder do X 1/12: Sombra. Agache + use o emblema para trocar.",
+        "ability.tobeherox.x.paper": "Poder do X 2/12: Papel. Agache + use o emblema para trocar.",
+        "ability.tobeherox.x.coin": "Poder do X 3/12: Moeda certeira. Agache + use o emblema para trocar.",
+        "ability.tobeherox.x.energy": "Poder do X 4/12: Conversão de energia. Agache + use o emblema para trocar.",
+        "ability.tobeherox.x.matter": "Poder do X 5/12: Matéria em espada. Agache + use o emblema para trocar.",
+        "ability.tobeherox.x.image": "Poder do X 6/12: Manifestação de imagem. Agache + use o emblema para trocar.",
+        "ability.tobeherox.x.teleport": "Poder do X 7/12: Teletransporte. Agache + use o emblema para trocar.",
+        "ability.tobeherox.x.form2d": "Poder do X 8/12: Forma 2D. Agache + use o emblema para trocar.",
+        "ability.tobeherox.x.prison": "Poder do X 9/12: Prisão 2D. Agache + use o emblema para trocar.",
+        "ability.tobeherox.x.battlespace": "Poder do X 10/12: Campo de batalha 2D. Agache + use o emblema para trocar.",
+        "ability.tobeherox.x.world2d": "Poder do X 11/12: Mundo 2D. Agache + use o emblema para trocar.",
+        "ability.tobeherox.x.tesseract": "Poder do X 12/12: Tesserato 4D. Agache + use o emblema para trocar.",
         "power.tobeherox.villain": "Seu poder se alimenta do Medo. Quem está perto treme.",
     },
 }
@@ -342,6 +398,74 @@ def recipe(dialect):
         "result": {"item": f"{MOD}:trust_meter", "count": 1},
     }
 
+# Projectiles X turns into energy, vehicles he reshapes, images he pulls things out of.
+# `required: false` again, so names that only exist in some versions are fine.
+PROJECTILE = [
+    "arrow", "spectral_arrow", "trident", "fireball", "small_fireball", "dragon_fireball", "wither_skull",
+    "shulker_bullet", "llama_spit", "wind_charge", "breeze_wind_charge", "potion", "splash_potion",
+    "lingering_potion",
+]
+WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "cherry", "dark_oak", "pale_oak", "mangrove"]
+MATTER = (
+    ["minecart", "chest_minecart", "furnace_minecart", "hopper_minecart", "tnt_minecart", "boat", "chest_boat",
+     "bamboo_raft", "bamboo_chest_raft"]
+    + [f"{w}_boat" for w in WOODS] + [f"{w}_chest_boat" for w in WOODS]
+)
+IMAGE = ["painting", "item_frame", "glow_item_frame"]
+
+
+def flat(layers):
+    return {
+        "type": "minecraft:flat",
+        "settings": {
+            "biome": "minecraft:the_void",
+            "features": False,
+            "lakes": False,
+            "layers": [{"block": f"minecraft:{b}", "height": 1} for b in layers],
+            "structure_overrides": [],
+        },
+    }
+
+
+# X's 4D realm: dark, with the End's sky; its own type so no dragon fight starts there.
+TESSERACT_TYPE = {
+    "ultrawarm": False, "natural": False, "coordinate_scale": 1.0, "has_skylight": False,
+    "has_ceiling": False, "ambient_light": 0.5, "fixed_time": 18000, "monster_spawn_light_level": 0,
+    "monster_spawn_block_light_limit": 0, "piglin_safe": False, "bed_works": False,
+    "respawn_anchor_works": False, "has_raids": False, "logical_height": 256, "min_y": 0, "height": 256,
+    "infiniburn": "#minecraft:infiniburn_end", "effects": "minecraft:the_end",
+}
+
+
+def x_data(data, platform, tag_dir):
+    """X's data: dimensions, entity tags and the sneaking predicate."""
+    for name, values in (("projectile", PROJECTILE), ("matter", MATTER), ("image", IMAGE)):
+        write(
+            os.path.join(data, "tags", tag_dir, f"{name}.json"),
+            {"replace": False, "values": [{"id": f"minecraft:{m}", "required": False} for m in values]},
+        )
+    predicate_dir = "predicates" if platform == "forge" else "predicate"
+    if platform == "horizon":
+        # 26.3: `type` instead of `condition`, and entity predicates keyed by component id.
+        sneaking = {"type": "minecraft:entity_properties", "entity": "this",
+                    "predicate": {"minecraft:flags": {"is_sneaking": True}}}
+    else:
+        sneaking = {"condition": "minecraft:entity_properties", "entity": "this",
+                    "predicate": {"flags": {"is_sneaking": True}}}
+    write(os.path.join(data, predicate_dir, "sneaking.json"), sneaking)
+    # The 2D world: an endless sheet of paper (white concrete on bedrock, standing at y = -62).
+    write(
+        os.path.join(data, "dimension", "paper_world.json"),
+        {"type": "minecraft:overworld", "generator": flat(["bedrock", "white_concrete"])},
+    )
+    if platform == "horizon":
+        # 26.3 changed the dimension type format; the overworld's type is the safe choice there.
+        tesseract_type = "minecraft:overworld"
+    else:
+        tesseract_type = f"{MOD}:tesseract"
+        write(os.path.join(data, "dimension_type", "tesseract.json"), TESSERACT_TYPE)
+    write(os.path.join(data, "dimension", "tesseract.json"), {"type": tesseract_type, "generator": flat(["air"])})
+
 
 def main():
     rendered = items()
@@ -376,6 +500,7 @@ def main():
             {"replace": False, "values": [{"id": f"minecraft:{m}", "required": False} for m in HOSTILE]},
         )
         write(os.path.join(data, recipe_dir, "trust_meter.json"), recipe(dialect))
+        x_data(data, platform, tag_dir)
     print("assets written for", ", ".join(PLATFORMS))
     return 0
 

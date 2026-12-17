@@ -42,6 +42,32 @@ pub const OBJ_DAMAGE: &str = "herox_dmg";
 pub const OBJ_TMP: &str = "herox_tmp";
 /// The entity tag the data pack ships: the mobs heroes are trusted for fighting.
 pub const HOSTILE_TAG: &str = "#tobeherox:hostile";
+/// Scoreboard objective that counts down X's timed powers (folded paper, open dimensions).
+pub const OBJ_TIMER: &str = "herox_timer";
+/// X's 2D world: an endless sheet of paper (a flat dimension of white concrete).
+pub const PAPER_WORLD: &str = "tobeherox:paper_world";
+/// X's 4D realm: a void with a glass floor, a black hole and a tesseract of glass shards.
+pub const TESSERACT: &str = "tobeherox:tesseract";
+/// Projectiles X can turn into energy (entity tag shipped with the mod).
+pub const PROJECTILE_TAG: &str = "#tobeherox:projectile";
+/// Vehicles X can reshape into a sword.
+pub const MATTER_TAG: &str = "#tobeherox:matter";
+/// Images (paintings, item frames) X can pull things out of.
+pub const IMAGE_TAG: &str = "#tobeherox:image";
+/// X's abilities, in the order sneak + use cycles through them; the saved mode is the index.
+pub const X_ABILITIES: [&str; 12] = [
+    "shadow", "paper", "coin", "energy", "matter", "image", "teleport", "form2d", "prison", "battlespace",
+    "world2d", "tesseract",
+];
+/// Seconds before X can snap again after each ability.
+const X_COOLDOWNS: [u64; 12] = [20, 15, 8, 12, 20, 60, 5, 15, 30, 40, 5, 90];
+/// How long the prison and the battlespace last, and the 4D realm.
+const X_2D_SECONDS: u32 = 20;
+const X_4D_SECONDS: u32 = 15;
+/// The paper cut-out a folded enemy turns into (a thin white block display).
+const PAPER_NBT: &str = "{Tags:[\"herox_fx\",\"herox_paper\",\"herox_new_fx\"],block_state:{Name:\"minecraft:white_concrete\"},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1f,2f,0.05f]}}";
+/// The same cut-out folded in half (interpolated by the client).
+const FOLDED_NBT: &str = "{start_interpolation:0,interpolation_duration:10,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1f,1f,0.05f]}}";
 
 /// A hero of the anime the mod lets a player become.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -412,6 +438,7 @@ pub fn setup_commands() -> Vec<String> {
         format!("scoreboard objectives setdisplay list {OBJ_TRUST}"),
         format!("scoreboard objectives add {OBJ_DAMAGE} minecraft.custom:minecraft.damage_taken"),
         format!("scoreboard objectives add {OBJ_TMP} dummy"),
+        format!("scoreboard objectives add {OBJ_TIMER} dummy"),
     ]
 }
 
@@ -693,27 +720,11 @@ pub fn power_plan(ctx: &PowerContext) -> PowerPlan {
             c.push(particle("poof", 0.8, 0.6, 0.05, 20));
             next_mode = (ctx.data.mode + 1) % 3;
         }
-        Hero::X => {
-            // Ideogenesis: with a snap, X flattens what he points at like paper, then imagines
-            // himself somewhere else, and he is there.
-            let flatten = format!("damage @s {} minecraft:player_attack by {by}", 20 + 10 * u32::from(t));
-            c.push(nearest_hostiles(3, 8, &flatten));
-            c.push(nearest_hostiles(3, 8, "effect give @s minecraft:slowness 5 4 true"));
-            c.push("execute anchored eyes run tp @s ^ ^ ^12".to_owned());
-            c.push(effect("regeneration", secs, 2));
-            c.push(effect("strength", secs, 2));
-            c.push(effect("resistance", secs, 1));
-            c.push(effect("speed", secs, 1));
-            c.push("effect clear @s minecraft:nausea".to_owned()); // dimension hops never make him dizzy
-            c.push(on_hostiles(16, "effect give @s minecraft:glowing 15 0 true"));
-            c.push(on_hostiles(16, "effect give @s minecraft:weakness 15 1 true"));
-            c.push(particle("totem_of_undying", 1.0, 1.0, 0.5, 80));
-            c.push(sound("block.beacon.activate", 1.5));
-            c.push(say(Msg::new("power.tobeherox.x", "Ideogenesis: with a snap, X rewrites reality.")));
-        }
+        Hero::X => x_power(t, ctx.data.mode, &by, &mut c),
     }
 
-    if villain {
+    // X's power doesn't come from Trust or Fear (the wiki): Fear doesn't corrupt it.
+    if villain && ctx.hero != Hero::X {
         // Fear spreads from a villain's every move.
         c.push("effect give @a[distance=0.1..12] minecraft:darkness 6 0 true".to_owned());
         c.push(particle("smoke", 1.0, 1.5, 0.02, 40));
@@ -724,6 +735,310 @@ pub fn power_plan(ctx: &PowerContext) -> PowerPlan {
     }
 
     PowerPlan { commands: c, next_mode }
+}
+
+/// The ability X's saved mode selects.
+pub fn x_ability(mode: i32) -> usize {
+    mode.rem_euclid(X_ABILITIES.len() as i32) as usize
+}
+
+/// The message naming X's ability `index`, shown when he selects it.
+pub fn x_ability_msg(index: usize) -> Msg {
+    let (key, text) = match index % X_ABILITIES.len() {
+        0 => ("ability.tobeherox.x.shadow", "X power 1/12: Shadow. Sneak + use the emblem to change."),
+        1 => ("ability.tobeherox.x.paper", "X power 2/12: Paper. Sneak + use the emblem to change."),
+        2 => ("ability.tobeherox.x.coin", "X power 3/12: Coin trickshot. Sneak + use the emblem to change."),
+        3 => ("ability.tobeherox.x.energy", "X power 4/12: Energy conversion. Sneak + use the emblem to change."),
+        4 => ("ability.tobeherox.x.matter", "X power 5/12: Matter into a sword. Sneak + use the emblem to change."),
+        5 => ("ability.tobeherox.x.image", "X power 6/12: Image manifestation. Sneak + use the emblem to change."),
+        6 => ("ability.tobeherox.x.teleport", "X power 7/12: Teleport. Sneak + use the emblem to change."),
+        7 => ("ability.tobeherox.x.form2d", "X power 8/12: 2D form. Sneak + use the emblem to change."),
+        8 => ("ability.tobeherox.x.prison", "X power 9/12: 2D prison. Sneak + use the emblem to change."),
+        9 => ("ability.tobeherox.x.battlespace", "X power 10/12: Battlespace. Sneak + use the emblem to change."),
+        10 => ("ability.tobeherox.x.world2d", "X power 11/12: 2D world. Sneak + use the emblem to change."),
+        _ => ("ability.tobeherox.x.tesseract", "X power 12/12: 4D tesseract. Sneak + use the emblem to change."),
+    };
+    Msg::new(key, text).color("white")
+}
+
+/// Seconds before `hero` can use a power again after using it in `mode`.
+pub fn power_cooldown_seconds(hero: Hero, mode: i32) -> u64 {
+    if hero == Hero::X {
+        X_COOLDOWNS[x_ability(mode)]
+    } else {
+        hero.cooldown_seconds()
+    }
+}
+
+/// The command a loader runs as the player to learn whether they are sneaking.
+pub fn sneaking_command() -> &'static str {
+    "execute if entity @s[predicate=tobeherox:sneaking]"
+}
+
+/// Sneak + use: X selects his next ability instead of using one (no cooldown). Other heroes
+/// have no selection (`None`): sneaking doesn't change what their emblem does.
+pub fn select_plan(hero: Hero, data: &HeroData) -> Option<PowerPlan> {
+    if hero != Hero::X {
+        return None;
+    }
+    let next = (x_ability(data.mode) + 1) % X_ABILITIES.len();
+    Some(PowerPlan {
+        commands: vec![
+            x_ability_msg(next).tellraw("@s"),
+            "playsound minecraft:ui.button.click player @s ~ ~ ~ 0.6 1.6".to_owned(),
+        ],
+        next_mode: next as i32,
+    })
+}
+
+/// The commands that bring everyone in X's 2D world back to 3D, at the same x/z in the dimension
+/// they came from (the gate marker's), on the ground. Each line follows `execute `.
+fn x_leave_2d() -> Vec<String> {
+    let gate = "@e[type=minecraft:marker,tag=herox_gate,limit=1]";
+    vec![
+        format!("as @a[tag=herox_in2d] at @s if dimension {PAPER_WORLD} at {gate} unless dimension minecraft:the_nether positioned as @s run spreadplayers ~ ~ 0 1 false @s"),
+        format!("as @a[tag=herox_in2d] at @s if dimension {PAPER_WORLD} at {gate} if dimension minecraft:the_nether positioned as @s run spreadplayers ~ ~ 0 1 under 120 false @s"),
+        // No ground there (the End's void, an ocean of lava): back to the gate itself.
+        format!("as @a[tag=herox_in2d] at @s if dimension {PAPER_WORLD} at {gate} run tp @s ~ ~ ~"),
+        "at @e[type=minecraft:marker,tag=herox_gate] run forceload remove ~ ~".to_owned(),
+        "run kill @e[type=minecraft:marker,tag=herox_gate]".to_owned(),
+        "run tag @a[tag=herox_in2d] remove herox_in2d".to_owned(),
+    ]
+}
+
+/// X's power: ideogenesis, always triggered by a snap of his fingers. `mode` selects the ability.
+fn x_power(t: u8, mode: i32, by: &str, c: &mut Vec<String>) {
+    let say = |m: Msg| m.tellraw("@s");
+    let t = u32::from(t);
+    let secs = 8 + 4 * t;
+    // Every ability: the snap, at high speed, and never dizzy (he pre-calculates every hop).
+    c.push("playsound minecraft:block.note_block.hat player @a[distance=..32] ~ ~ ~ 1 2".to_owned());
+    c.push(format!("effect give @s minecraft:speed {secs} 1 true"));
+    c.push("effect clear @s minecraft:nausea".to_owned());
+    let yes = format!("execute if score @s {OBJ_TMP} matches 1..");
+    let no = format!("execute if score @s {OBJ_TMP} matches 0");
+    match x_ability(mode) {
+        0 => {
+            // Shadow: flattened into the floor like a shadow, presumably killed instantly.
+            let n = 1 + t;
+            c.push(nearest_hostiles(n, 10, "particle minecraft:squid_ink ~ ~0.1 ~ 0.6 0 0.6 0 40"));
+            let flatten = format!("damage @s {} minecraft:player_attack by {by}", 30 + 15 * t);
+            c.push(nearest_hostiles(n, 10, &flatten));
+            c.push(sound("entity.player.attack.knockback", 0.6));
+            c.push(say(Msg::new(
+                "power.tobeherox.x.shadow",
+                "Shadow: with a snap, X flattens his enemies into the ground.",
+            )));
+        }
+        1 => {
+            // Paper: the targets become paper cut-outs, folded, then back to normal in seconds.
+            c.push(nearest_hostiles(2 + t, 10, "tag @s add herox_new"));
+            c.push(format!("execute as @e[tag=herox_new] at @s run summon minecraft:block_display ~-0.5 ~ ~ {PAPER_NBT}"));
+            c.push("execute as @e[tag=herox_new] run data merge entity @s {NoAI:1b}".to_owned());
+            c.push("effect give @e[tag=herox_new] minecraft:invisibility 6 0 true".to_owned());
+            c.push(format!("scoreboard players set @e[tag=herox_new] {OBJ_TIMER} 6"));
+            c.push(format!("scoreboard players set @e[tag=herox_new_fx] {OBJ_TIMER} 6"));
+            c.push(format!("execute as @e[tag=herox_new] run damage @s {} minecraft:player_attack by {by}", 4 + 2 * t));
+            c.push("tag @e[tag=herox_new] add herox_folded".to_owned());
+            c.push("tag @e[tag=herox_new] remove herox_new".to_owned());
+            c.push("tag @e[tag=herox_new_fx] remove herox_new_fx".to_owned());
+            c.push(sound("item.book.page_turn", 0.8));
+            c.push(say(Msg::new("power.tobeherox.x.paper", "Paper: with a snap, X's enemies are folded like paper.")));
+        }
+        2 => {
+            // Coin trickshot: calculated ricochets, each hit infused with immense force.
+            let n = 2 + t;
+            c.push(nearest_hostiles(n, 24, "particle minecraft:electric_spark ~ ~1 ~ 0.3 0.3 0.3 0.1 15"));
+            c.push(nearest_hostiles(n, 24, &format!("damage @s {} minecraft:thrown by {by}", 10 + 5 * t)));
+            c.push(nearest_hostiles(n, 24, "effect give @s minecraft:levitation 1 7 true"));
+            c.push(sound("entity.experience_orb.pickup", 0.6));
+            c.push(say(Msg::new(
+                "power.tobeherox.x.coin",
+                "Coin trickshot: a perfectly calculated ricochet, full of force.",
+            )));
+        }
+        3 => {
+            // Energy conversion: enemy shots become harmless "cans" and go back to the shooter
+            // as energy; a coin becomes an energy shield.
+            let back = format!("damage @s {} minecraft:magic by {by}", 10 + 5 * t);
+            c.push(format!(
+                "execute as @e[type={PROJECTILE_TAG},distance=..12] on origin if entity @s[type={HOSTILE_TAG}] run {back}"
+            ));
+            c.push(format!(
+                "execute at @e[type={PROJECTILE_TAG},distance=..12] run particle minecraft:electric_spark ~ ~ ~ 0.2 0.2 0.2 0.05 8"
+            ));
+            c.push(format!("kill @e[type={PROJECTILE_TAG},distance=..12]"));
+            c.push(format!("effect give @s minecraft:absorption {secs} {} true", t + 2));
+            c.push(format!("effect give @s minecraft:resistance {secs} 2 true"));
+            c.push("particle minecraft:enchanted_hit ~ ~1 ~ 0.8 0.8 0.8 0.1 40".to_owned());
+            c.push(sound("block.beacon.power_select", 1.6));
+            c.push(say(Msg::new(
+                "power.tobeherox.x.energy",
+                "Energy conversion: shots become cans, a coin becomes a shield.",
+            )));
+        }
+        4 => {
+            // Matter manipulation: the nearest vehicle is reshaped into a sword.
+            c.push(format!("execute store result score @s {OBJ_TMP} if entity @e[type={MATTER_TAG},distance=..8]"));
+            c.push(format!(
+                "{yes} at @e[type={MATTER_TAG},distance=..8,limit=1,sort=nearest] run particle minecraft:poof ~ ~0.5 ~ 0.4 0.4 0.4 0.02 30"
+            ));
+            c.push(format!("{yes} run kill @e[type={MATTER_TAG},distance=..8,limit=1,sort=nearest]"));
+            c.push(format!("{yes} run give @s minecraft:iron_sword 1"));
+            c.push(format!("{yes} run {}", say(Msg::new("power.tobeherox.x.matter", "Matter: with a snap, the vehicle becomes a sword."))));
+            c.push(format!("{no} run {}", say(Msg::new("power.tobeherox.x.no_matter", "Nothing to reshape: bring a minecart or a boat within 8 blocks."))));
+            c.push(sound("block.anvil.use", 1.2));
+        }
+        5 => {
+            // Image manifestation: a Thundersteed pulled out of a nearby image into 3D.
+            c.push(format!("execute store result score @s {OBJ_TMP} if entity @e[type={IMAGE_TAG},distance=..16]"));
+            c.push(format!(
+                "{yes} at @e[type={IMAGE_TAG},distance=..16,limit=1,sort=nearest] run particle minecraft:end_rod ~ ~ ~ 0.5 0.5 0.5 0.05 40"
+            ));
+            c.push(format!("{yes} run summon minecraft:horse ~ ~ ~ {{Tame:1b,Tags:[\"herox_new\"]}}"));
+            c.push(format!("{yes} run effect give @e[type=minecraft:horse,tag=herox_new] minecraft:speed 600 2 true"));
+            c.push(format!("{yes} run effect give @e[type=minecraft:horse,tag=herox_new] minecraft:jump_boost 600 1 true"));
+            c.push(format!("{yes} unless entity @s[nbt={{Inventory:[{{id:\"minecraft:saddle\"}}]}}] run give @s minecraft:saddle 1"));
+            c.push("tag @e[type=minecraft:horse,tag=herox_new] remove herox_new".to_owned());
+            c.push(format!("{yes} run {}", say(Msg::new("power.tobeherox.x.image", "Image manifestation: a Thundersteed leaps out of the picture."))));
+            c.push(format!("{no} run {}", say(Msg::new("power.tobeherox.x.no_image", "No image to pull from: stand within 16 blocks of a painting or an item frame."))));
+            c.push(sound("entity.horse.gallop", 1.0));
+        }
+        6 => {
+            // Teleport: he takes whoever he chooses along (players within 6 blocks); enemies
+            // leaping at him reappear high in the air and fall.
+            c.push("tag @a[distance=0.1..6] add herox_with".to_owned());
+            c.push(on_hostiles(6, "tp @s ~ ~15 ~"));
+            c.push("particle minecraft:reverse_portal ~ ~1 ~ 0.5 1 0.5 0.1 60".to_owned());
+            c.push("execute anchored eyes positioned ^ ^ ^16 run tp @a[tag=herox_with] ~ ~ ~".to_owned());
+            c.push("execute anchored eyes run tp @s ^ ^ ^16".to_owned());
+            c.push("tag @a[tag=herox_with] remove herox_with".to_owned());
+            c.push("particle minecraft:reverse_portal ~ ~1 ~ 0.5 1 0.5 0.1 60".to_owned());
+            c.push(sound("entity.enderman.teleport", 1.2));
+            c.push(say(Msg::new("power.tobeherox.x.teleport", "Teleport: with a snap, X is somewhere else, and so are his friends.")));
+        }
+        7 => {
+            // 2D form: he slips into a wall as a picture, out of reach, still touching the 3D world.
+            let d = 6 + 2 * t;
+            c.push(format!("effect give @s minecraft:invisibility {d} 0 true"));
+            c.push(format!("effect give @s minecraft:resistance {d} 4 true"));
+            c.push(format!("effect give @s minecraft:speed {d} 2 true"));
+            c.push("particle minecraft:squid_ink ~ ~1 ~ 0.4 1 0.4 0 30".to_owned());
+            c.push(sound("entity.illusioner.mirror_move", 1.4));
+            c.push(say(Msg::new("power.tobeherox.x.form2d", "2D form: X becomes a picture on the wall. Nothing can touch him.")));
+        }
+        8 | 9 | 11 => {
+            // The open dimensions: one at a time (a home marker remembers where to come back).
+            let (kind, timer) = match x_ability(mode) {
+                8 => ("herox_prison", X_2D_SECONDS),
+                9 => ("herox_battle", X_2D_SECONDS),
+                _ => ("herox_4d", X_4D_SECONDS),
+            };
+            c.push(format!("execute store result score @s {OBJ_TMP} if entity @e[type=minecraft:marker,tag=herox_home]"));
+            c.push(format!("{yes} run {}", say(Msg::new("power.tobeherox.x.busy", "A dimension is already open. Wait for it to close."))));
+            c.push(format!("{no} run forceload add ~ ~"));
+            c.push(format!("{no} run summon minecraft:marker ~ ~ ~ {{Tags:[\"herox_home\",\"{kind}\",\"herox_new\"]}}"));
+            c.push(format!("{no} run scoreboard players set @e[type=minecraft:marker,tag=herox_new] {OBJ_TIMER} {timer}"));
+            c.push(format!("{no} run tag @e[type=minecraft:marker,tag=herox_new] remove herox_new"));
+            let n = 2 + t;
+            match x_ability(mode) {
+                8 => {
+                    // 2D prison: the enemies are trapped in the 2D world; X stays in 3D.
+                    c.push(format!("{no} in {PAPER_WORLD} run forceload add ~-13 ~-13 ~13 ~13"));
+                    c.push(format!("{no} as @e[type={HOSTILE_TAG},distance=..12,limit={n},sort=nearest] run tag @s add herox_away"));
+                    c.push(format!("{no} at @e[tag=herox_away] run particle minecraft:squid_ink ~ ~0.5 ~ 0.5 0.5 0.5 0 20"));
+                    c.push(format!("{no} run effect give @e[tag=herox_away] minecraft:slowness 3 6 true"));
+                    c.push(format!("{no} run {}", say(Msg::new("power.tobeherox.x.prison", "2D prison: X's enemies are trapped in a flat world for 20 s."))));
+                }
+                9 => {
+                    // Battlespace: X and his enemies fight in a closed 2D arena; the 3D world is spared.
+                    c.push(format!("{no} in {PAPER_WORLD} run forceload add ~-13 ~-13 ~13 ~13"));
+                    c.push(format!("{no} as @e[type={HOSTILE_TAG},distance=..12,limit={n},sort=nearest] run tag @s add herox_away"));
+                    c.push(format!("{no} run tag @s add herox_away"));
+                    c.push(format!("{no} as @e[tag=herox_away] at @s in {PAPER_WORLD} run tp @s ~ -62 ~"));
+                    c.push(format!("{no} run {}", say(Msg::new("power.tobeherox.x.battlespace", "Battlespace: the fight moves into a 2D arena. The world outside is spared."))));
+                }
+                _ => {
+                    // 4D tesseract: limited omniscience (everything around glows) before he takes
+                    // his companions into the 4th dimension; time moves on while they are there.
+                    c.push(format!("{no} in {TESSERACT} run forceload add ~-7 ~-7 ~7 ~7"));
+                    c.push(format!("{no} run effect give @e[type={HOSTILE_TAG},distance=..96] minecraft:glowing 40 0 true"));
+                    c.push(format!("{no} run effect give @a[distance=0.1..96] minecraft:glowing 40 0 true"));
+                    c.push(format!("{no} run effect give @s minecraft:night_vision 40 0 true"));
+                    c.push(format!("{no} run tag @a[distance=..6] add herox_away"));
+                    c.push(format!("{no} run {}", say(Msg::new("power.tobeherox.x.tesseract", "4D tesseract: X sees the past and the present, and opens the 4th dimension."))));
+                }
+            }
+            c.push(sound("block.end_portal.spawn", 1.6));
+        }
+        _ => {
+            // 2D world: the world turns 2D (a flat dimension at the same x/z) and back to 3D.
+            // Walking there and returning moves him (and his companions) across the 3D world.
+            c.push(format!("execute store success score @s {OBJ_TMP} if dimension {PAPER_WORLD}"));
+            for line in x_leave_2d() {
+                c.push(format!("execute if score @s {OBJ_TMP} matches 1 {line}"));
+            }
+            c.push(format!("{yes} run {}", say(Msg::new("power.tobeherox.x.world3d", "3D again: with a snap, the world regains its depth."))));
+            c.push(format!("{no} at @e[type=minecraft:marker,tag=herox_gate] run forceload remove ~ ~"));
+            c.push(format!("{no} run kill @e[type=minecraft:marker,tag=herox_gate]"));
+            c.push(format!("{no} run forceload add ~ ~"));
+            c.push(format!("{no} run summon minecraft:marker ~ ~ ~ {{Tags:[\"herox_gate\"]}}"));
+            c.push(format!("{no} run tag @a[distance=..6] add herox_in2d"));
+            c.push(format!("{no} as @a[tag=herox_in2d] at @s in {PAPER_WORLD} run tp @s ~ -62 ~"));
+            c.push(format!("{no} run {}", say(Msg::new("power.tobeherox.x.world2d", "2D world: with a snap, the world goes flat. Snap again to return."))));
+            c.push(sound("block.portal.travel", 2.0));
+        }
+    }
+}
+
+/// Commands run once a second by the server (not as a player): X's timed powers.
+pub fn world_second_commands() -> Vec<String> {
+    let home0 = format!("@e[type=minecraft:marker,tag=herox_home,scores={{{OBJ_TIMER}=0}}]");
+    // Things only go into a dimension chunk two seconds after the snap forceloaded it: a chunk
+    // that isn't loaded yet refuses `fill`, and an entity sent there can be lost.
+    let open_4d = format!("execute as @e[type=minecraft:marker,tag=herox_4d,scores={{{OBJ_TIMER}={}}}] at @s in {TESSERACT} run", X_4D_SECONDS - 2);
+    let mut c = vec![
+        format!("scoreboard players remove @e[scores={{{OBJ_TIMER}=1..}}] {OBJ_TIMER} 1"),
+        // Paper: fold the cut-out after a second, give the enemy back after six.
+        format!("execute as @e[type=minecraft:block_display,tag=herox_paper,scores={{{OBJ_TIMER}=5}}] run data merge entity @s {FOLDED_NBT}"),
+        format!("execute as @e[tag=herox_folded,scores={{{OBJ_TIMER}=0}}] run data merge entity @s {{NoAI:0b}}"),
+        format!("effect clear @e[tag=herox_folded,scores={{{OBJ_TIMER}=0}}] minecraft:invisibility"),
+        format!("tag @e[tag=herox_folded,scores={{{OBJ_TIMER}=0}}] remove herox_folded"),
+        format!("kill @e[type=minecraft:block_display,tag=herox_fx,scores={{{OBJ_TIMER}=0}}]"),
+        // Battlespace: the arena's paper walls rise a second after the snap (chunks loaded).
+        format!("execute as @e[type=minecraft:marker,tag=herox_battle,scores={{{OBJ_TIMER}={}}}] at @s in {PAPER_WORLD} run fill ~-13 -63 ~-13 ~13 -58 ~13 minecraft:white_concrete hollow", X_2D_SECONDS - 2),
+        // 2D prison: the enemies go into the 2D world once its chunks are loaded.
+        format!("execute as @e[type=minecraft:marker,tag=herox_prison,scores={{{OBJ_TIMER}={}}}] as @e[tag=herox_away] at @s in {PAPER_WORLD} run tp @s ~ -62 ~", X_2D_SECONDS - 2),
+        // 4D: build the realm, then take everyone there.
+        format!("{open_4d} fill ~-7 98 ~-7 ~7 112 ~7 minecraft:tinted_glass outline"),
+        format!("{open_4d} fill ~-5 99 ~-5 ~5 99 ~5 minecraft:glass"),
+        format!("{open_4d} fill ~-2 104 ~-2 ~2 108 ~2 minecraft:glass outline"),
+        format!("{open_4d} fill ~-1 108 ~-6 ~1 110 ~-4 minecraft:black_concrete"),
+        format!("{open_4d} setblock ~4 101 ~3 minecraft:tinted_glass"),
+        format!("{open_4d} setblock ~-4 102 ~-3 minecraft:glass"),
+        format!("{open_4d} setblock ~3 105 ~-4 minecraft:tinted_glass"),
+        format!("{open_4d} setblock ~-5 104 ~2 minecraft:glass"),
+        format!("{open_4d} setblock ~5 106 ~-1 minecraft:tinted_glass"),
+        format!("{open_4d} setblock ~-3 101 ~5 minecraft:glass"),
+        format!("{open_4d} tp @e[tag=herox_away] ~ 100 ~"),
+        format!("execute as @e[type=minecraft:marker,tag=herox_4d,scores={{{OBJ_TIMER}=1..{}}}] at @s in {TESSERACT} run particle minecraft:reverse_portal ~ 109 ~-5 1.5 1.5 1.5 0.05 60", X_4D_SECONDS - 3),
+        // Closing: time moved on outside the 4D realm; everyone comes home; the dimension is cleared.
+        format!("execute as @e[type=minecraft:marker,tag=herox_4d,scores={{{OBJ_TIMER}=0}}] run time add 6000"),
+        format!("execute if entity {home0} run {}", Msg::new("msg.tobeherox.x.closed", "The dimension closes. Back to the 3D world.").tellraw("@a[tag=herox_away]")),
+        format!("execute as {home0} at @s run tp @e[tag=herox_away] ~ ~ ~"),
+        format!("execute as @e[type=minecraft:marker,tag=herox_battle,scores={{{OBJ_TIMER}=0}}] at @s in {PAPER_WORLD} run fill ~-13 -62 ~-13 ~13 -58 ~13 minecraft:air"),
+        format!("execute as @e[type=minecraft:marker,tag=herox_4d,scores={{{OBJ_TIMER}=0}}] at @s in {TESSERACT} run fill ~-7 98 ~-7 ~7 112 ~7 minecraft:air"),
+        format!("execute as @e[type=minecraft:marker,tag=herox_4d,scores={{{OBJ_TIMER}=0}}] at @s in {TESSERACT} run forceload remove ~-7 ~-7 ~7 ~7"),
+        format!("execute as @e[type=minecraft:marker,tag=herox_home,tag=!herox_4d,scores={{{OBJ_TIMER}=0}}] at @s in {PAPER_WORLD} run forceload remove ~-13 ~-13 ~13 ~13"),
+        format!("execute as {home0} at @s run forceload remove ~ ~"),
+        format!("execute if entity {home0} run tag @e[tag=herox_away] remove herox_away"),
+        format!("kill {home0}"),
+        // Nobody stays stuck in X's dimensions (logged out there, or the marker was lost).
+        format!("execute in {PAPER_WORLD} as @a[distance=0..,tag=!herox_away,tag=!herox_in2d] in minecraft:overworld run spreadplayers 0 0 0 10 false @s"),
+        format!("execute in {TESSERACT} as @a[distance=0..,tag=!herox_away] in minecraft:overworld run spreadplayers 0 0 0 10 false @s"),
+    ];
+    c.shrink_to_fit();
+    c
 }
 
 /// Commands run as a player once a second, whatever their hero.
@@ -737,8 +1052,12 @@ pub fn second_commands(data: &HeroData, rank: Option<usize>, name: &str) -> Vec<
             "execute if score @s {OBJ_DAMAGE} matches 200.. run effect give @s minecraft:strength 5 1 true"
         ));
     }
-    if data.hero == Some(Hero::X) && rank != Some(0) {
+    if data.hero == Some(Hero::X) && (rank != Some(0) || data.trust < X_TRUST) {
         c.push(Msg::new("msg.tobeherox.lost_x", "You are no longer #1. The title X passes on.").tellraw("@s"));
+        // Whoever is still in his 2D world goes back to 3D with him.
+        for line in x_leave_2d() {
+            c.push(format!("execute {line}"));
+        }
     }
     c
 }

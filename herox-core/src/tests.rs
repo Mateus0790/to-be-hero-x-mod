@@ -122,7 +122,7 @@ fn uuids_format_for_selectors_and_nbt() {
 fn every_power_runs_only_well_formed_commands() {
     for hero in Hero::ALL {
         for (trust, fear) in [(50, 0), (500, 0), (5_000, 0), (50_000, 0), (0, 100)] {
-            for mode in 0..3 {
+            for mode in 0..12 {
                 for roll in [0, 1, 2, 3, 4, 99] {
                     let mut d = data(trust, fear, Some(hero));
                     d.mode = mode;
@@ -140,7 +140,7 @@ fn every_power_runs_only_well_formed_commands() {
                         assert!(
                             [
                                 "effect", "particle", "playsound", "execute", "tellraw", "summon",
-                                "scoreboard", "tp", "damage"
+                                "scoreboard", "tp", "damage", "tag", "kill"
                             ]
                             .contains(&first),
                             "unexpected command {c}"
@@ -263,4 +263,84 @@ fn loli_and_big_johnny_are_immune_to_fear_and_ahu_has_circus_tricks() {
     assert!(plan_of(Hero::Johnny, 500, 1, 1).iter().any(|c| c == "effect clear @s minecraft:darkness"));
     assert!(plan_of(Hero::Ahu, 500, 1, 0).iter().any(|c| c.contains("player_attack") && c.contains("limit=2")));
     assert!(plan_of(Hero::Ahu, 500, 2, 0).iter().any(|c| c.contains("minecraft:in_fire")));
+}
+
+fn x_plan(mode: i32) -> Vec<String> {
+    plan_of(Hero::X, 5_000, mode, 0)
+}
+
+fn has(plan: &[String], part: &str) -> bool {
+    plan.iter().any(|c| c.contains(part))
+}
+
+#[test]
+fn every_x_ability_starts_with_the_snap_and_no_dizziness() {
+    for mode in 0..12 {
+        let plan = x_plan(mode);
+        assert!(plan[0].contains("block.note_block.hat"), "mode {mode}");
+        assert!(has(&plan, "effect clear @s minecraft:nausea"), "mode {mode}");
+        assert!(has(&plan, "speed"), "mode {mode}");
+    }
+}
+
+#[test]
+fn x_abilities_follow_the_wiki() {
+    assert!(has(&x_plan(0), "squid_ink") && has(&x_plan(0), "damage @s 60 minecraft:player_attack"));
+    assert!(has(&x_plan(1), "minecraft:block_display") && has(&x_plan(1), "{NoAI:1b}"));
+    assert!(has(&x_plan(2), "minecraft:thrown") && has(&x_plan(2), "levitation 1 7"));
+    assert!(has(&x_plan(3), "on origin") && has(&x_plan(3), "kill @e[type=#tobeherox:projectile"));
+    assert!(has(&x_plan(4), "give @s minecraft:iron_sword"));
+    assert!(has(&x_plan(5), "summon minecraft:horse"));
+    assert!(has(&x_plan(6), "tp @a[tag=herox_with]") && has(&x_plan(6), "tp @s ~ ~15 ~"));
+    assert!(has(&x_plan(7), "invisibility") && has(&x_plan(7), "resistance 10 4"));
+    assert!(has(&x_plan(8), "herox_prison") && has(&x_plan(8), PAPER_WORLD));
+    assert!(has(&x_plan(9), "herox_battle") && has(&x_plan(9), "tag @s add herox_away"));
+    assert!(has(&x_plan(10), "herox_gate") && has(&x_plan(10), "spreadplayers"));
+    assert!(has(&x_plan(11), "herox_4d") && has(&x_plan(11), "night_vision"));
+}
+
+#[test]
+fn x_selects_abilities_with_sneak_and_keeps_the_selection() {
+    let mut d = data(5_000, 0, Some(Hero::X));
+    for i in 1..=13 {
+        let plan = select_plan(Hero::X, &d).unwrap();
+        assert_eq!(plan.next_mode, i % 12);
+        assert!(plan.commands[0].contains(X_ABILITIES[(i % 12) as usize]), "{}", plan.commands[0]);
+        d.mode = plan.next_mode;
+    }
+    assert!(select_plan(Hero::Ahu, &d).is_none());
+    d.mode = 4;
+    let plan = power_plan(&PowerContext { hero: Hero::X, data: d, uuid: 7, roll: 0 });
+    assert_eq!(plan.next_mode, 4, "using a power keeps the selected ability");
+    assert_eq!(power_cooldown_seconds(Hero::X, 2), 8);
+    assert_eq!(power_cooldown_seconds(Hero::X, 11), 90);
+    assert_eq!(power_cooldown_seconds(Hero::Nice, 11), 15);
+}
+
+#[test]
+fn fear_does_not_corrupt_x() {
+    let mut d = data(1_000, 5_000, Some(Hero::X));
+    d.mode = 0;
+    let plan = power_plan(&PowerContext { hero: Hero::X, data: d, uuid: 7, roll: 0 }).commands;
+    assert!(!has(&plan, "darkness"));
+}
+
+#[test]
+fn the_world_closes_what_x_opens() {
+    let w = world_second_commands();
+    assert!(w[0].starts_with("scoreboard players remove"));
+    assert!(has(&w, "time add 6000"));
+    assert!(has(&w, "tp @e[tag=herox_away] ~ ~ ~"));
+    assert!(has(&w, "{NoAI:0b}"));
+    assert!(w.last().unwrap().contains("spreadplayers"));
+    for c in &w {
+        assert_eq!(c.matches('{').count(), c.matches('}').count(), "{c}");
+    }
+}
+
+#[test]
+fn a_dethroned_x_leaves_the_2d_world() {
+    let d = data(5_000, 0, Some(Hero::X));
+    assert!(has(&second_commands(&d, Some(3), "ana"), "herox_in2d"));
+    assert!(!has(&second_commands(&d, Some(0), "ana"), "herox_in2d"));
 }

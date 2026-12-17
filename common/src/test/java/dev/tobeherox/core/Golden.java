@@ -11,7 +11,7 @@ public final class Golden {
         StringBuilder out = new StringBuilder();
         for (Hero hero : Hero.values()) {
             for (int[] s : states) {
-                for (int mode = 0; mode < 3; mode++) {
+                for (int mode = 0; mode < 12; mode++) {
                     for (long roll : rolls) {
                         HeroData data = new HeroData(s[0], s[1], hero, mode);
                         Rules.PowerPlan plan = Rules.powerPlan(hero, data, uuid, roll);
@@ -36,6 +36,21 @@ public final class Golden {
             out.append("kill ").append(kind).append(' ').append(o[0]).append(' ').append(o[1]).append('\n');
         }
         for (String c : Rules.setupCommands()) out.append("setup ").append(c).append('\n');
+        out.append("world\n");
+        for (String c : Rules.worldSecondCommands()) out.append("  ").append(c).append('\n');
+        for (Hero hero : Hero.values()) {
+            for (int mode = 0; mode < 13; mode++) {
+                HeroData data = new HeroData(5_000, 0, hero, mode);
+                out.append("cooldown ").append(hero.id()).append(" m").append(mode).append(' ')
+                        .append(Rules.powerCooldownSeconds(hero, mode)).append('\n');
+                Rules.PowerPlan plan = Rules.selectPlan(hero, data);
+                if (plan != null) {
+                    out.append("select ").append(hero.id()).append(" m").append(mode).append(" -> ").append(plan.nextMode).append('\n');
+                    for (String c : plan.commands) out.append("  ").append(c).append('\n');
+                }
+            }
+        }
+        out.append("sneaking ").append(Rules.sneakingCommand()).append('\n');
         System.out.print(out);
     }
 }

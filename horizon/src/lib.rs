@@ -179,6 +179,17 @@ fn use_power(host: &mut dyn ServerHost, player: PlayerRef, emblem: Option<Hero>)
             return;
         }
     };
+    // Sneak + use: X picks his next ability instead of using one (no cooldown).
+    if let Some(select) = core::select_plan(hero, &data)
+        && run_as(host, player, core::sneaking_command())
+    {
+        for line in &select.commands {
+            run_as(host, player, line);
+        }
+        data.mode = select.next_mode;
+        save(host, uuid, data);
+        return;
+    }
     let now = TICKS.load(Ordering::Relaxed);
     let ready = session(|s| s.ready_at.get(&uuid).copied().unwrap_or(0));
     if now < ready {
@@ -186,6 +197,7 @@ fn use_power(host: &mut dyn ServerHost, player: PlayerRef, emblem: Option<Hero>)
         tell(host, player, &Refusal::Cooldown(left).message().color("red"));
         return;
     }
+    let used_mode = data.mode;
     let plan = core::power_plan(&PowerContext {
         hero,
         data,
@@ -203,7 +215,7 @@ fn use_power(host: &mut dyn ServerHost, player: PlayerRef, emblem: Option<Hero>)
         save(host, uuid, data);
     }
     session(|s| {
-        s.ready_at.insert(uuid, now + hero.cooldown_seconds() * 20);
+        s.ready_at.insert(uuid, now + core::power_cooldown_seconds(hero, used_mode) * 20);
     });
 }
 
@@ -355,6 +367,10 @@ fn run_command(host: &mut dyn ServerHost, source: &CommandSource, cmd: &CommandI
 
 /// Once a second: the wrist display, the tab-list ranking and the crown of X.
 fn every_second(host: &mut dyn ServerHost, seconds: u64) {
+    // X's timed powers (folded paper, open dimensions) run once a second as the server.
+    for line in core::world_second_commands() {
+        host.commands().run_command(&line);
+    }
     let ranked = ranked(host);
     let crowned = core::crowned(&ranked).map(|e| e.0.clone());
     let previous = session(|s| s.crowned.clone());

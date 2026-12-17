@@ -12,7 +12,8 @@ Poderes dos heróis revisados com a wiki de *To Be Hero X* / hero powers reviewe
 - **Loli**: armadura Gecko (imune ao Medo), escudos, taco-foguete e mísseis com adesivo. / Gecko armor (Fear-proof), shields, rocket bat and sticky missiles.
 - **Johnny**: Little Johnny lança bumerangue e bomba de fumaça; Big Johnny é imune ao Medo. / boomerang and smoke bomb; Big Johnny Fear-proof.
 - **Ahu**: personas acrobata (machado), caratê e cuspidor de fogo. / acrobat (axe), karate and fire-breather personas.
-- **X**: um estalar de dedos achata os inimigos mais próximos antes do teleporte; sem enjoo. / a snap flattens the nearest enemies before the teleport; no dizziness.
+- **X**: os 12 poderes da wiki, escolhidos com agachar + usar: Sombra, Papel, Moeda certeira, Conversão de energia, Matéria em espada, Manifestação de imagem, Teletransporte (com amigos), Forma 2D, Prisão 2D, Campo de batalha 2D, Mundo 2D e Tesserato 4D (onisciência e o tempo passa). Novas dimensões `tobeherox:paper_world` e `tobeherox:tesseract`; o Medo não corrompe os poderes do X; recarga por poder. / all 12 wiki powers, chosen with sneak + use; new dimensions; Fear doesn't corrupt X; per-ability cooldowns.
+- Correção: `SmokeCommands.java` desatualizado fazia o CI falhar. / fix: stale generated `SmokeCommands.java` failed CI.
 
 ## v0.1.0
 
