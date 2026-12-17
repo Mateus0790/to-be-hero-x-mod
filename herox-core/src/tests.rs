@@ -206,3 +206,47 @@ fn every_second_mirrors_trust_and_warns_a_dethroned_x() {
     let c = second_commands(&d, Some(1), "ana");
     assert!(c.iter().any(|l| l.contains("lost_x")));
 }
+
+fn plan_of(hero: Hero, trust: i32, mode: i32, roll: u32) -> Vec<String> {
+    let mut d = data(trust, 0, Some(hero));
+    d.mode = mode;
+    power_plan(&PowerContext { hero, data: d, uuid: 7, roll }).commands
+}
+
+#[test]
+fn dragon_boy_returns_pain_twofold() {
+    // The damage objective counts tenths; the counter-attack is 2 x HP taken (score / 5).
+    let plan = plan_of(Hero::DragonBoy, 500, 0, 0);
+    for (range, damage) in [("0..39", 6), ("40..99", 8), ("100..199", 20), ("200..399", 40), ("400..", 80)] {
+        let want = format!("matches {range} run execute as @e");
+        let line = plan.iter().find(|c| c.contains(&want)).unwrap_or_else(|| panic!("no {range}"));
+        assert!(line.contains(&format!("damage @s {damage} minecraft:dragon_breath")), "{line}");
+    }
+    // Past 400 he transforms.
+    assert!(plan.iter().any(|c| c.contains("matches 400.. run effect give @s minecraft:resistance")));
+}
+
+#[test]
+fn lucky_cyans_arrows_never_miss_and_nothing_is_struck_by_lightning() {
+    for roll in 0..100 {
+        let plan = plan_of(Hero::LuckyCyan, 500, 0, roll);
+        assert!(plan.iter().any(|c| c.contains("minecraft:arrow by")), "roll {roll}");
+        assert!(!plan.iter().any(|c| c.contains("lightning")), "roll {roll}");
+    }
+}
+
+#[test]
+fn queen_stops_and_lifts_enemies_and_throws_spears() {
+    let plan = plan_of(Hero::Queen, 500, 0, 0);
+    assert!(plan.iter().any(|c| c.contains("levitation 3 1")));
+    assert!(plan.iter().any(|c| c.contains("slowness 4 6")));
+    assert!(plan.iter().any(|c| c.contains("limit=2,sort=nearest") && c.contains("damage @s 9")));
+}
+
+#[test]
+fn loli_and_big_johnny_are_immune_to_fear_and_ahu_has_circus_tricks() {
+    assert!(plan_of(Hero::Loli, 500, 0, 0).iter().any(|c| c == "effect clear @s minecraft:darkness"));
+    assert!(plan_of(Hero::Johnny, 500, 1, 1).iter().any(|c| c == "effect clear @s minecraft:darkness"));
+    assert!(plan_of(Hero::Ahu, 500, 1, 0).iter().any(|c| c.contains("player_attack") && c.contains("limit=2")));
+    assert!(plan_of(Hero::Ahu, 500, 2, 0).iter().any(|c| c.contains("minecraft:in_fire")));
+}

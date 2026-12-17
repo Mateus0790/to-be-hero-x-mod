@@ -148,6 +148,11 @@ public final class Rules {
         return "execute as @e[type=" + HOSTILE_TAG + ",distance=.." + radius + "] at @s run " + cmd;
     }
 
+    static String nearestHostiles(int limit, int radius, String cmd) {
+        return "execute as @e[type=" + HOSTILE_TAG + ",distance=.." + radius + ",limit=" + limit
+                + ",sort=nearest] at @s run " + cmd;
+    }
+
     /** The power of {@code hero}; {@code roll} is a random number from the caller. */
     public static PowerPlan powerPlan(Hero hero, HeroData data, UUID uuid, long roll) {
         int t = data.tier();
@@ -164,11 +169,12 @@ public final class Rules {
                 c.add(effect("levitation", 1, 4));
                 c.add(effect("slow_falling", secs + 4, 0));
                 c.add(effect("speed", secs, t + 1));
-                c.add(effect("strength", secs, t));
+                c.add(effect("strength", secs, t + 1));
                 c.add(effect("jump_boost", secs, t + 1));
+                c.add(nearestHostiles(1, 5, "damage @s " + (6 + 3 * t) + " minecraft:player_attack by " + by));
                 c.add(particle("end_rod", 0.5f, 0.6f, 0.08f, 40));
                 c.add(sound("item.elytra.flying", 1.4f));
-                c.add(new Msg("power.tobeherox.nice", "Nice takes to the sky!").tellraw("@s"));
+                c.add(new Msg("power.tobeherox.nice", "Nice takes to the sky, gauntlets gleaming!").tellraw("@s"));
                 break;
             case LUCKY_CYAN: {
                 c.add(effect("luck", secs * 2, t + 1));
@@ -179,11 +185,13 @@ public final class Rules {
                     case 3: c.add(effect("haste", secs, t + 1)); break;
                     default: c.add(effect("fire_resistance", secs * 2, 0));
                 }
+                c.add("effect give @a[distance=0.1..8] minecraft:luck " + secs + " " + t + " true");
+                String arrow = "damage @s " + (4 + 2 * t) + " minecraft:arrow by " + by;
+                c.add(nearestHostiles(1 + Math.min(t, 2), 16, arrow));
                 if (r % 100 < 35 + 15L * t) {
-                    c.add("execute at @e[type=" + HOSTILE_TAG
-                            + ",distance=4..16,limit=1,sort=nearest] run summon minecraft:lightning_bolt ~ ~ ~");
+                    c.add(nearestHostiles(1, 16, "damage @s " + (6 + 3 * t) + " minecraft:arrow by " + by));
                     c.add(new Msg("power.tobeherox.lucky_cyan.strike",
-                            "What luck! Lightning strikes the enemy.").tellraw("@s"));
+                            "Lucky shot! Every arrow finds its mark.").tellraw("@s"));
                 } else {
                     c.add(new Msg("power.tobeherox.lucky_cyan", "Lucky Cyan's luck shines.").tellraw("@s"));
                 }
@@ -196,24 +204,27 @@ public final class Rules {
                 c.add(effect("absorption", secs, (t + 1) * 2 - 1));
                 c.add(effect("resistance", secs, Math.min(t, 2)));
                 c.add(onHostiles(radius, "effect give @s minecraft:levitation 3 1 true"));
-                c.add(onHostiles(radius, "effect give @s minecraft:slowness " + secs + " 3 true"));
+                c.add(onHostiles(radius, "effect give @s minecraft:slowness " + (3 + t) + " 6 true"));
+                String spear = "damage @s " + (6 + 3 * t) + " minecraft:player_attack by " + by;
+                c.add(nearestHostiles(1 + t, radius, spear));
                 c.add(particle("wax_on", 1.0f, radius / 2.0f, 0.0f, 120));
                 c.add(particle("end_rod", 1.0f, 1.2f, 0.02f, 30));
                 c.add(sound("block.beacon.power_select", 1.0f));
-                c.add(new Msg("power.tobeherox.queen", "Shield! In Queen's domain, her rules are law.")
+                c.add(new Msg("power.tobeherox.queen", "Shield! Stop! In Queen's domain, her rules are law.")
                         .tellraw("@s"));
                 break;
             }
             case GHOSTBLADE: {
                 int damage = 6 + 3 * t;
                 c.add(effect("speed", secs, t + 2));
+                c.add(effect("jump_boost", secs, 1));
                 c.add(effect("invisibility", 3, 0));
+                c.add("effect clear @s minecraft:darkness");
                 c.add(onHostiles(5 + t, "damage @s " + damage + " minecraft:player_attack by " + by));
                 c.add(particle("sweep_attack", 1.0f, 2.5f, 0.0f, 12));
                 c.add(particle("soul_fire_flame", 0.5f, 2.0f, 0.02f, 25));
                 c.add(sound("entity.player.attack.sweep", 0.7f));
-                c.add(new Msg("power.tobeherox.ghostblade", "Ghostblade's blades cut faster than sight.")
-                        .tellraw("@s"));
+                c.add(new Msg("power.tobeherox.ghostblade", "Ghostblade strikes in silence.").tellraw("@s"));
                 c.add("execute store result score @s " + OBJ_TMP
                         + " if entity @e[distance=0.1..6,type=!minecraft:item,type=!minecraft:experience_orb]");
                 c.add("execute if score @s " + OBJ_TMP + " matches 6.. run effect give @s minecraft:nausea 6 0 true");
@@ -228,14 +239,27 @@ public final class Rules {
                     c.add("execute if score @s " + OBJ_DAMAGE + " matches " + step[0]
                             + ".. run effect give @s minecraft:strength " + secs + " " + step[1] + " true");
                 }
-                c.add("scoreboard players set @s " + OBJ_DAMAGE + " 0");
                 c.add(effect("fire_resistance", secs, 0));
-                c.add(onHostiles(6, "damage @s " + (4 + 2 * t) + " minecraft:dragon_breath by " + by));
+                int base = 4 + 2 * t;
+                int[] los = {0, 40, 100, 200, 400};
+                int[] his = {39, 99, 199, 399, -1};
+                for (int i = 0; i < los.length; i++) {
+                    String range = his[i] < 0 ? los[i] + ".." : los[i] + ".." + his[i];
+                    String strike = "damage @s " + Math.max(base, los[i] / 5) + " minecraft:dragon_breath by " + by;
+                    c.add("execute if score @s " + OBJ_DAMAGE + " matches " + range + " run "
+                            + onHostiles(6, strike));
+                }
+                c.add("execute if score @s " + OBJ_DAMAGE + " matches 400.. run effect give @s minecraft:resistance "
+                        + secs + " 2 true");
+                c.add("execute if score @s " + OBJ_DAMAGE + " matches 400.. run effect give @s minecraft:glowing "
+                        + secs + " 0 true");
+                c.add("scoreboard players set @s " + OBJ_DAMAGE + " 0");
+                c.add("effect clear @s minecraft:darkness");
                 c.add(particle("flame", 1.4f, 1.5f, 0.08f, 60));
                 c.add(particle("large_smoke", 1.4f, 1.2f, 0.02f, 30));
                 c.add(sound("entity.ender_dragon.growl", 1.3f));
-                c.add(new Msg("power.tobeherox.dragon_boy",
-                        "Dragon Boy roars: the more it hurts, the stronger he gets!").tellraw("@s"));
+                c.add(new Msg("power.tobeherox.dragon_boy", "Dragon Boy: all the pain returns twofold!")
+                        .tellraw("@s"));
                 break;
             }
             case LOLI:
@@ -243,11 +267,17 @@ public final class Rules {
                 c.add(effect("jump_boost", secs, 2));
                 c.add(effect("slow_falling", secs, 0));
                 c.add(effect("haste", secs, 1));
-                c.add(effect("strength", secs, 0));
+                c.add(effect("strength", secs, 1));
+                c.add("effect clear @s minecraft:darkness");
+                c.add(nearestHostiles(1, 6, "damage @s " + (6 + 2 * t) + " minecraft:player_attack by " + by));
+                c.add(nearestHostiles(1, 6, "effect give @s minecraft:levitation 1 2 true"));
+                c.add(nearestHostiles(2, 16, "damage @s " + (4 + 2 * t) + " minecraft:player_explosion by " + by));
+                c.add(nearestHostiles(2, 16, "effect give @s minecraft:slowness 4 4 true"));
+                c.add(nearestHostiles(2, 16, "particle minecraft:explosion ~ ~1 ~ 0.2 0.2 0.2 0 3"));
                 c.add(particle("crit", 1.0f, 0.7f, 0.2f, 40));
                 c.add(particle("electric_spark", 1.0f, 0.7f, 0.1f, 30));
                 c.add(sound("block.anvil.use", 1.6f));
-                c.add(new Msg("power.tobeherox.loli", "Mech suit online! Loli needs no one's trust.")
+                c.add(new Msg("power.tobeherox.loli", "Gecko armor online! Trust and Fear can't touch Loli.")
                         .tellraw("@s"));
                 break;
             case JOHNNY:
@@ -256,15 +286,17 @@ public final class Rules {
                     for (int i = 0; i < 1 + Math.min(t, 2); i++) {
                         c.add("summon minecraft:wolf ~ ~ ~ {Owner:" + owner + "}");
                     }
+                    c.add(nearestHostiles(1, 12, "damage @s " + (4 + t) + " minecraft:player_attack by " + by));
                     c.add(effect("regeneration", secs, 0));
                     c.add(particle("note", 1.5f, 1.0f, 1.0f, 15));
                     c.add(sound("entity.wolf.ambient", 1.2f));
-                    c.add(new Msg("power.tobeherox.johnny.little", "Little Johnny calls his animal friends!")
-                            .tellraw("@s"));
+                    c.add(new Msg("power.tobeherox.johnny.little",
+                            "Little Johnny calls his animal friends and throws his boomerang!").tellraw("@s"));
                 } else {
                     c.add(effect("strength", secs, t + 1));
                     c.add(effect("resistance", secs, 1));
                     c.add(effect("speed", secs, 0));
+                    c.add("effect clear @s minecraft:darkness");
                     if (r % 4 == 0) {
                         c.add(effect("nausea", 8, 0));
                         c.add(effect("hunger", 10, 1));
@@ -283,19 +315,21 @@ public final class Rules {
                 switch (data.mode % 3) {
                     case 0:
                         c.add(effect("speed", secs, t + 2));
-                        c.add(effect("jump_boost", secs, 1));
-                        c.add(new Msg("power.tobeherox.ahu.swift", "Ahu, the swift persona!").tellraw("@s"));
+                        c.add(effect("jump_boost", secs, 2));
+                        c.add(effect("slow_falling", secs, 0));
+                        c.add(new Msg("power.tobeherox.ahu.acrobat", "Ahu, the acrobat persona!").tellraw("@s"));
                         break;
                     case 1:
-                        c.add(effect("resistance", secs, Math.min(t + 1, 3)));
-                        c.add(effect("absorption", secs, t + 1));
-                        c.add(new Msg("power.tobeherox.ahu.wall", "Ahu, the unbreakable persona!").tellraw("@s"));
+                        c.add(effect("strength", secs, t + 1));
+                        c.add(effect("resistance", secs, 0));
+                        c.add(nearestHostiles(2, 4, "damage @s " + (5 + 2 * t) + " minecraft:player_attack by " + by));
+                        c.add(new Msg("power.tobeherox.ahu.karate", "Ahu, the karate persona!").tellraw("@s"));
                         break;
                     default:
-                        c.add(onHostiles(8, "tp @s ~ ~1.5 ~"));
-                        c.add(onHostiles(8, "effect give @s minecraft:slowness " + secs + " 2 true"));
-                        c.add(particle("explosion", 0.2f, 3.0f, 0.0f, 8));
-                        c.add(new Msg("power.tobeherox.ahu.earth", "Ahu, the earth-shaking persona!")
+                        c.add(effect("fire_resistance", secs, 0));
+                        c.add(onHostiles(7, "damage @s " + (4 + 2 * t) + " minecraft:in_fire by " + by));
+                        c.add(particle("flame", 1.0f, 1.5f, 0.1f, 60));
+                        c.add(new Msg("power.tobeherox.ahu.fire", "Ahu, the fire-breather persona!")
                                 .tellraw("@s"));
                 }
                 c.add(sound("entity.wolf.ambient", 0.9f));
@@ -303,6 +337,8 @@ public final class Rules {
                 nextMode = (data.mode + 1) % 3;
                 break;
             case X:
+                c.add(nearestHostiles(3, 8, "damage @s " + (10 + 5 * t) + " minecraft:player_attack by " + by));
+                c.add(nearestHostiles(3, 8, "effect give @s minecraft:slowness 5 4 true"));
                 c.add("execute anchored eyes run tp @s ^ ^ ^12");
                 c.add(effect("regeneration", secs, 2));
                 c.add(effect("strength", secs, 2));
@@ -312,7 +348,7 @@ public final class Rules {
                 c.add(onHostiles(16, "effect give @s minecraft:weakness 15 1 true"));
                 c.add(particle("totem_of_undying", 1.0f, 1.0f, 0.5f, 80));
                 c.add(sound("block.beacon.activate", 1.5f));
-                c.add(new Msg("power.tobeherox.x", "Ideogenesis: what X imagines becomes real.").tellraw("@s"));
+                c.add(new Msg("power.tobeherox.x", "Ideogenesis: with a snap, X rewrites reality.").tellraw("@s"));
                 break;
         }
 

@@ -2,7 +2,7 @@
 # Checks that the Java rules (common/) produce exactly the commands the Rust rules
 # (herox-core) produce, for every hero and a grid of Trust/Fear/mode/roll states.
 set -euo pipefail
-root="$(cd "$(dirname "$0")/.." && pwd)"
+root="$(cd "$(dirname "$0")/.." && { pwd -W 2>/dev/null || pwd; })"
 out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT
 (cd "$root/herox-core" && cargo run --quiet --example golden) > "$out/rust.txt"

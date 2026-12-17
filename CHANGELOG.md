@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+Poderes dos heróis revisados com a wiki de *To Be Hero X* / hero powers reviewed against the wiki.
+
+- **Nice**: soco com as manoplas douradas no inimigo mais próximo. / gold-gauntlet punch.
+- **Lucky Cyan**: flechas que nunca erram, bênção de sorte para jogadores por perto; sem raios. / arrows that never miss, luck for nearby players; no lightning.
+- **Queen**: "Stop" (inimigos parados), levitação, "Shield" e lanças "Meteorite". / Stop, levitation, Shield and Meteorite spears.
+- **Ghostblade**: mudo, pulos longos, resiste ao Medo; multidão ainda dá enjoo. / mute, long leaps, resists Fear; crowds still make him sick.
+- **Dragon Boy**: devolve em dobro o dano recebido; transforma-se após muito dano; rejeita o Medo. / returns damage twofold, transforms after heavy damage, rejects Fear.
+- **Loli**: armadura Gecko (imune a Medo), taco-foguete e mísseis. / Gecko armor (Fear-proof), rocket bat and missiles.
+- **Johnny**: Little Johnny lança o bumerangue; Big Johnny é imune ao Medo. / boomerang; Big Johnny Fear-proof.
+- **Ahu**: personas acrobata, caratê e cuspidor de fogo (truques de circo). / acrobat, karate and fire-breather personas.
+- **X**: um estalar de dedos achata os inimigos mais próximos antes do teleporte. / a snap flattens the nearest enemies before the teleport.
+
 ## v0.1.0
 
 Primeira versão / first release.

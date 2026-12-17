@@ -152,7 +152,9 @@ public final class HeroGameTests {
     @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "nice")
     public static void niceFlies(GameTestHelper helper) {
         ServerPlayer player = player(helper, 500, 0, Hero.NICE);
+        Zombie zombie = zombie(helper);
         HeroService.usePower(player, Hero.NICE);
+        check(helper, zombie.getHealth() < zombie.getMaxHealth(), "Nice: the gauntlet punch didn't hurt the zombie" + where(player, zombie));
         check(helper, player.hasEffect(MobEffects.LEVITATION), "Nice: no levitation");
         check(helper, player.hasEffect(MobEffects.SLOW_FALLING), "Nice: no slow falling");
         check(helper, player.hasEffect(MobEffects.DAMAGE_BOOST), "Nice: no strength");
@@ -163,8 +165,10 @@ public final class HeroGameTests {
     @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "lucky_cyan")
     public static void luckyCyanIsLucky(GameTestHelper helper) {
         ServerPlayer player = player(helper, 500, 0, Hero.LUCKY_CYAN);
+        Zombie zombie = zombie(helper);
         HeroService.usePower(player, Hero.LUCKY_CYAN);
         check(helper, player.hasEffect(MobEffects.LUCK), "Lucky Cyan: no luck");
+        check(helper, zombie.getHealth() < zombie.getMaxHealth(), "Lucky Cyan: the lucky arrow missed the zombie" + where(player, zombie));
         leave(helper, player);
         helper.succeed();
     }
@@ -177,7 +181,8 @@ public final class HeroGameTests {
         check(helper, player.hasEffect(MobEffects.ABSORPTION), "Queen: no shield (absorption)");
         check(helper, player.hasEffect(MobEffects.DAMAGE_RESISTANCE), "Queen: no resistance");
         check(helper, zombie.hasEffect(MobEffects.LEVITATION), "Queen: the zombie isn't lifted" + where(player, zombie));
-        check(helper, zombie.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Queen: the zombie isn't slowed");
+        check(helper, zombie.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Queen: the zombie isn't stopped");
+        check(helper, zombie.getHealth() < zombie.getMaxHealth(), "Queen: the spear didn't hit the zombie" + where(player, zombie));
         leave(helper, player);
         helper.succeed();
     }
@@ -221,7 +226,9 @@ public final class HeroGameTests {
     @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "loli")
     public static void loliSuitsUp(GameTestHelper helper) {
         ServerPlayer player = player(helper, 500, 0, Hero.LOLI);
+        Zombie zombie = zombie(helper);
         HeroService.usePower(player, Hero.LOLI);
+        check(helper, zombie.getHealth() < zombie.getMaxHealth(), "Loli: the rocket bat and missiles didn't hurt the zombie" + where(player, zombie));
         check(helper, player.hasEffect(MobEffects.DAMAGE_RESISTANCE), "Loli: no armor (resistance)");
         check(helper, player.hasEffect(MobEffects.DIG_SPEED), "Loli: no servo-strength (haste)");
         leave(helper, player);
@@ -240,7 +247,9 @@ public final class HeroGameTests {
     @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "johnny")
     public static void littleJohnnyCallsWolves(GameTestHelper helper) {
         ServerPlayer player = player(helper, 500, 0, Hero.JOHNNY);
+        Zombie zombie = zombie(helper);
         HeroService.usePower(player, Hero.JOHNNY);
+        check(helper, zombie.getHealth() < zombie.getMaxHealth(), "Little Johnny: the boomerang didn't hit the zombie" + where(player, zombie));
         List<Wolf> wolves = helper.getLevel().getEntitiesOfClass(Wolf.class, player.getBoundingBox().inflate(4));
         int ours = 0;
         for (Wolf wolf : wolves) {
@@ -258,6 +267,32 @@ public final class HeroGameTests {
         HeroService.usePower(player, Hero.AHU);
         check(helper, player.hasEffect(MobEffects.MOVEMENT_SPEED), "Ahu: the swift persona has no speed");
         check(helper, HeroService.load(player).mode == 1, "Ahu: didn't move to the next persona");
+        leave(helper, player);
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "ahu_karate")
+    public static void ahuKaratePersonaChopsEnemies(GameTestHelper helper) {
+        ServerPlayer player = player(helper, 500, 0, Hero.AHU);
+        HeroService.save(player, new HeroData(500, 0, Hero.AHU, 1));
+        Zombie zombie = zombie(helper);
+        HeroService.usePower(player, Hero.AHU);
+        check(helper, player.hasEffect(MobEffects.DAMAGE_BOOST), "Ahu: the karate persona has no strength");
+        check(helper, zombie.getHealth() < zombie.getMaxHealth(), "Ahu: the karate chop didn't hurt the zombie" + where(player, zombie));
+        check(helper, HeroService.load(player).mode == 2, "Ahu: didn't move to the fire-breather persona");
+        leave(helper, player);
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "ahu_fire")
+    public static void ahuFireBreatherBurnsEnemies(GameTestHelper helper) {
+        ServerPlayer player = player(helper, 500, 0, Hero.AHU);
+        HeroService.save(player, new HeroData(500, 0, Hero.AHU, 2));
+        Zombie zombie = zombie(helper);
+        HeroService.usePower(player, Hero.AHU);
+        check(helper, player.hasEffect(MobEffects.FIRE_RESISTANCE), "Ahu: the fire-breather isn't fire resistant");
+        check(helper, zombie.getHealth() < zombie.getMaxHealth(), "Ahu: the flames didn't hurt the zombie" + where(player, zombie));
+        check(helper, HeroService.load(player).mode == 0, "Ahu: didn't go back to the acrobat persona");
         leave(helper, player);
         helper.succeed();
     }

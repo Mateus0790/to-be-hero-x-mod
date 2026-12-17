@@ -17,20 +17,21 @@ Spoilers for season 1.
 
 ## The heroes
 
-| Hero | What the sources say | Mod power (on right-click of the emblem) |
+| Hero | What the wiki says | Mod power (on right-click of the emblem) |
 |---|---|---|
-| **Nice** | Flight, speed, strength; the people's favourite. | Burst upward, slow falling glide, speed, strength, jump boost. |
-| **Lucky Cyan** | Supernatural luck: things simply go her way. | Luck + a random blessing; chance (35% + 15%/tier) that lightning strikes the nearest hostile. |
-| **Queen** | "Law of All Things" domain with rules; golden *Shield* barrier; levitation; "Iron Rule". | Absorption + resistance (Shield); hostiles in radius 8+2/tier float and slow down (her rule). |
-| **Ghostblade** | Superhuman speed with knives; can't stand crowds and noise. | Speed + invisibility, slashes every hostile nearby (`player_attack` damage). If ≥ 4 players are near, he gets nausea. |
-| **Dragon Boy** | Pain-based: damage he takes makes him stronger (doubling); spits Fear substance. | Strength scales with damage taken lately (40/100/200/400 thresholds); dragon-breath damage on hostiles. |
-| **Loli** | Fights in a mech suit; her strength is engineering, **not** trust. | Resistance, strength, speed, jump; works at any Trust (`ignores_trust`). |
-| **Johnny** (Little / Big) | Little Johnny talks to animals; Big Johnny is immune to faith powers and can turn into a monster that loses control. | Alternates: Little Johnny summons two tamed wolves; Big Johnny gets huge strength/resistance, but 1 in 4 times loses control (nausea, slowness). |
-| **Ahu** | Circus dog with several hero personas (speed, earth, defence). | Cycles personas: swift → unbreakable → earth-shaking (hostiles thrown up and slowed). |
-| **X** | The strongest; ideogenesis — what he imagines becomes real; teleportation. | Teleports 12 blocks where you look, regeneration/strength/resistance/speed; hostiles in 16 blocks glow and weaken. Only the crowned X can use it. |
+| **Nice** | Flight, superhuman strength, a strong punch; gold gauntlets in melee; ballet-like grace. | Burst upward + slow-falling glide, speed, strength, jump boost; a gauntlet punch (damage) on the nearest hostile within 5 blocks. |
+| **Lucky Cyan** | Perfect luck; never misses; energy arrows from her guitar-bow; blesses others with luck (touch, song, luck spray); spray-paint barriers. | Luck + a random blessing for her, luck for players within 8 blocks, lucky arrows that always hit the nearest hostiles (1 + tier, max 3, within 16); chance (35% + 15%/tier) of a critical lucky shot. |
+| **Queen** | *The Law of All Things*: a domain with her rules - flight/levitation, **"Stop"**, **"Shield"** (golden barrier), **"Lock On"/"Meteorite"** (golden spears). | Shield (absorption + resistance); hostiles in radius 8+2/tier float (levitation) and are *stopped* (slowness VII); spears hit the nearest 1 + tier of them. |
+| **Ghostblade** | Superhuman speed and leaps with knives; resists Fear; **mute** (the public sees him as a silent assassin); **misophonia** - can't stand crowds. | Speed + jump + brief invisibility, slashes every hostile nearby, clears Darkness; no speech, only a silent action line. If >= 6 entities are near he gets nausea. |
+| **Dragon Boy** | **Pain-induced strength** (damage taken doubles his power), **energy strikes** (returns it twofold as flames), **transformation** after a severe beating (black skin, glowing tattoos), **Fear Rejection** (spits it out). Can't power up by hurting himself. | Strength grows with damage taken lately (4/10/20/40 HP: strength I-IV). The counter-attack on hostiles within 6 blocks deals twice the damage taken (8/20/40/80); past 40 HP taken he transforms (resistance III + glowing). Clears Darkness. |
+| **Loli** | Her power is engineering: the **Gecko armor** (immune to Trust and Fear), strength gauntlets, **rocket bat**, **missiles** with sticky adhesive, air bags. Her Trust fluctuates, so the suit works at any Trust. | Resistance, strength II, jump, slow fall, haste; rocket-bat hit that launches the nearest hostile; missiles (explosion damage) on the 2 nearest within 16 that also slow them; clears Darkness. Works at any Trust. |
+| **Johnny** (Little / Big) | Little Johnny talks to and controls animals; fights with a tomahawk, **boomerang** and smoke bombs. Big Johnny is an alien, immune to Trust and Fear, who turns into a berserk monster. | Alternates: Little Johnny calls tamed wolves and throws his boomerang at the nearest hostile; Big Johnny gets strength/resistance/speed and clears Darkness, but 1 in 4 times loses control (nausea, hunger). |
+| **Ahu** | A circus dog with trust-given intelligence; transforms into several personas with different fighting styles; circus tricks: acrobatics, karate chops, **fire breathing**, axe throwing. | Cycles personas: acrobat (speed, high jump, slow fall) -> karate (strength, chops the 2 nearest hostiles within 4) -> fire-breather (fire resistance, flames burn hostiles within 7). |
+| **X** | Not powered by Trust or Fear; *ideogenesis*: with a snap he teleports, flattens ("paper"/"shadow") people and objects into 2D, changes the world. | A snap that flattens (damage + slowness V) the 3 nearest hostiles within 8, then teleports 12 blocks where you look, regeneration/strength/resistance/speed; hostiles within 16 glow and weaken. Only the crowned X can use it. |
 
-Uncertain points: exact power rules for Queen's domain, Ahu's personas and Big Johnny's immunity are
-described differently across fan wikis; the mod keeps the spirit, not a frame-by-frame copy.
+Powers were reviewed against the To Be Hero X Fandom wiki pages of each hero (December 2026). Things
+vanilla Minecraft can't do (2D flattening, shapeshifting, Big Johnny's giant form) are approximated with
+damage, effects and teleports; the mod keeps the spirit, not a frame-by-frame copy.
 Villains (Cheng Yaojin, God Eye/Enlighter, Bowa) are not playable in 0.1; being a Villain is a
 state any player can fall into.
 
