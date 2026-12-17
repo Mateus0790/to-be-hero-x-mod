@@ -193,7 +193,7 @@ public final class HeroGameTests {
         Zombie zombie = zombie(helper);
         HeroService.usePower(player, Hero.GHOSTBLADE);
         check(helper, player.hasEffect(MobEffects.MOVEMENT_SPEED), "Ghostblade: no speed");
-        check(helper, player.hasEffect(MobEffects.INVISIBILITY), "Ghostblade: no invisibility");
+        check(helper, player.hasEffect(MobEffects.JUMP), "Ghostblade: no leap (jump boost)");
         check(helper, zombie.getHealth() < zombie.getMaxHealth(), "Ghostblade: the zombie wasn't hurt" + where(player, zombie));
         check(helper, !player.hasEffect(MobEffects.CONFUSION), "Ghostblade: nausea with no crowd");
         leave(helper, player);
@@ -303,8 +303,8 @@ public final class HeroGameTests {
         Zombie zombie = zombie(helper);
         HeroService.usePower(player, Hero.X);
         check(helper, player.hasEffect(MobEffects.REGENERATION), "X: no regeneration");
-        check(helper, zombie.hasEffect(MobEffects.GLOWING), "X: the zombie doesn't glow" + where(player, zombie));
-        check(helper, zombie.hasEffect(MobEffects.WEAKNESS), "X: the zombie isn't weakened");
+        // The snap flattens ("shadow") the nearest hostiles before the teleport: the zombie is gone.
+        check(helper, zombie.getHealth() <= 0 || zombie.isRemoved(), "X: the snap didn't flatten the zombie" + where(player, zombie));
         leave(helper, player);
         helper.succeed();
     }

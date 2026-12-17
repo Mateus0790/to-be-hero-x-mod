@@ -479,6 +479,11 @@ pub fn power_plan(ctx: &PowerContext) -> PowerPlan {
             c.push(effect("speed", secs, t + 1));
             c.push(effect("strength", secs, t + 1));
             c.push(effect("jump_boost", secs, t + 1));
+            // Body armor creation: the golden bracelet.
+            c.push(effect("absorption", secs, t));
+            // Power amplification: he strikes a pose, glows gold, and hits much harder for a moment.
+            c.push(effect("strength", 5, t + 3));
+            c.push(effect("glowing", 5, 0));
             c.push(nearest_hostiles(
                 1,
                 5,
@@ -489,46 +494,35 @@ pub fn power_plan(ctx: &PowerContext) -> PowerPlan {
             c.push(say(Msg::new("power.tobeherox.nice", "Nice takes to the sky, gauntlets gleaming!")));
         }
         Hero::LuckyCyan => {
-            // Good luck, blessings for those near her, and arrows that never miss.
+            // Good luck that never fails: arrows that never miss, luck shared with those near her,
+            // a spray-paint barrier, and the locating yo-yo.
             c.push(effect("luck", secs * 2, t + 1));
-            let blessing = match ctx.roll % 5 {
-                0 => effect("absorption", secs, t + 1),
-                1 => effect("regeneration", secs, t),
-                2 => effect("resistance", secs, t.min(2)),
-                3 => effect("haste", secs, t + 1),
-                _ => effect("fire_resistance", secs * 2, 0),
-            };
-            c.push(blessing);
+            c.push(effect("absorption", secs, t + 1));
             c.push(format!("effect give @a[distance=0.1..8] minecraft:luck {secs} {t} true"));
-            let arrow = format!("damage @s {} minecraft:arrow by {by}", 4 + 2 * u32::from(t));
+            c.push(format!("effect give @a[distance=0.1..8] minecraft:absorption {secs} {t} true"));
+            let arrow = format!("damage @s {} minecraft:arrow by {by}", 5 + 2 * u32::from(t));
             c.push(nearest_hostiles(1 + u32::from(t.min(2)), 16, &arrow));
-            // A lucky shot: sometimes the arrow lands a critical hit.
-            if ctx.roll % 100 < 35 + 15 * u32::from(t) {
-                c.push(nearest_hostiles(
-                    1,
-                    16,
-                    &format!("damage @s {} minecraft:arrow by {by}", 6 + 3 * u32::from(t)),
-                ));
-                c.push(say(Msg::new(
-                    "power.tobeherox.lucky_cyan.strike",
-                    "Lucky shot! Every arrow finds its mark.",
-                )));
-            } else {
-                c.push(say(Msg::new("power.tobeherox.lucky_cyan", "Lucky Cyan's luck shines.")));
-            }
+            c.push(on_hostiles(24, "effect give @s minecraft:glowing 8 0 true"));
             c.push(particle("happy_villager", 1.0, 0.8, 0.1, 30));
+            c.push(particle("end_rod", 1.0, 1.0, 0.05, 20));
             c.push(sound("block.amethyst_block.chime", 1.2));
+            c.push(say(Msg::new("power.tobeherox.lucky_cyan", "Lucky Cyan's luck shines: every arrow finds its mark.")));
         }
         Hero::Queen => {
             // The Law of All Things: "Shield" for her, "Stop" and levitation for her enemies,
             // then "Meteorite" spears on the nearest of them.
             let radius = 8 + 2 * u32::from(t);
+            c.push(effect("levitation", 2, 1)); // she flies freely
+            c.push(effect("slow_falling", secs + 4, 0));
+            c.push(effect("regeneration", secs, 0)); // enhanced recovery
             c.push(effect("absorption", secs, (t + 1) * 2 - 1));
             c.push(effect("resistance", secs, t.min(2)));
             c.push(on_hostiles(radius, "effect give @s minecraft:levitation 3 1 true"));
             c.push(on_hostiles(radius, &format!("effect give @s minecraft:slowness {} 6 true", 3 + t)));
             let spear = format!("damage @s {} minecraft:player_attack by {by}", 6 + 3 * u32::from(t));
             c.push(nearest_hostiles(1 + u32::from(t), radius, &spear));
+            // "Lock On": a golden circle under each target.
+            c.push(nearest_hostiles(1 + u32::from(t), radius, "particle minecraft:end_rod ~ ~0.1 ~ 0.8 0 0.8 0.02 25"));
             c.push(particle("wax_on", 1.0, radius as f32 / 2.0, 0.0, 120));
             c.push(particle("end_rod", 1.0, 1.2, 0.02, 30));
             c.push(sound("block.beacon.power_select", 1.0));
@@ -538,11 +532,10 @@ pub fn power_plan(ctx: &PowerContext) -> PowerPlan {
             )));
         }
         Hero::Ghostblade => {
-            // A silent assassin: speed, leaps, knives. He resists Fear, but not crowds.
+            // A silent assassin: superhuman speed and leaps, blades. He resists Fear, but not crowds.
             let damage = 6 + 3 * u32::from(t);
             c.push(effect("speed", secs, t + 2));
             c.push(effect("jump_boost", secs, 1));
-            c.push(effect("invisibility", 3, 0));
             c.push("effect clear @s minecraft:darkness".to_owned());
             c.push(on_hostiles(
                 5 + u32::from(t),
@@ -611,6 +604,7 @@ pub fn power_plan(ctx: &PowerContext) -> PowerPlan {
             c.push(effect("slow_falling", secs, 0));
             c.push(effect("haste", secs, 1));
             c.push(effect("strength", secs, 1));
+            c.push(effect("absorption", secs, 1)); // holographic shields and air bags
             c.push("effect clear @s minecraft:darkness".to_owned());
             // Rocket bat: a hit that launches the nearest enemy.
             let bat = format!("damage @s {} minecraft:player_attack by {by}", 6 + 2 * u32::from(t));
@@ -619,7 +613,7 @@ pub fn power_plan(ctx: &PowerContext) -> PowerPlan {
             // Missiles: explosions on two enemies, with sticky adhesive that slows them.
             let missile = format!("damage @s {} minecraft:player_explosion by {by}", 4 + 2 * u32::from(t));
             c.push(nearest_hostiles(2, 16, &missile));
-            c.push(nearest_hostiles(2, 16, "effect give @s minecraft:slowness 4 4 true"));
+            c.push(nearest_hostiles(2, 16, "effect give @s minecraft:slowness 4 6 true"));
             c.push(nearest_hostiles(2, 16, "particle minecraft:explosion ~ ~1 ~ 0.2 0.2 0.2 0 3"));
             c.push(particle("crit", 1.0, 0.7, 0.2, 40));
             c.push(particle("electric_spark", 1.0, 0.7, 0.1, 30));
@@ -638,6 +632,8 @@ pub fn power_plan(ctx: &PowerContext) -> PowerPlan {
                 }
                 let boomerang = format!("damage @s {} minecraft:player_attack by {by}", 4 + u32::from(t));
                 c.push(nearest_hostiles(1, 12, &boomerang));
+                // Smoke bomb: a smokescreen over the enemies near him.
+                c.push(on_hostiles(6, "effect give @s minecraft:blindness 4 0 true"));
                 c.push(effect("regeneration", secs, 0));
                 c.push(particle("note", 1.5, 1.0, 1.0, 15));
                 c.push(sound("entity.wolf.ambient", 1.2));
@@ -673,6 +669,9 @@ pub fn power_plan(ctx: &PowerContext) -> PowerPlan {
                     c.push(effect("speed", secs, t + 2));
                     c.push(effect("jump_boost", secs, 2));
                     c.push(effect("slow_falling", secs, 0));
+                    // Axe throwing.
+                    let axe = format!("damage @s {} minecraft:player_attack by {by}", 4 + u32::from(t));
+                    c.push(nearest_hostiles(1, 10, &axe));
                     c.push(say(Msg::new("power.tobeherox.ahu.acrobat", "Ahu, the acrobat persona!")));
                 }
                 1 => {
@@ -697,7 +696,7 @@ pub fn power_plan(ctx: &PowerContext) -> PowerPlan {
         Hero::X => {
             // Ideogenesis: with a snap, X flattens what he points at like paper, then imagines
             // himself somewhere else, and he is there.
-            let flatten = format!("damage @s {} minecraft:player_attack by {by}", 10 + 5 * u32::from(t));
+            let flatten = format!("damage @s {} minecraft:player_attack by {by}", 20 + 10 * u32::from(t));
             c.push(nearest_hostiles(3, 8, &flatten));
             c.push(nearest_hostiles(3, 8, "effect give @s minecraft:slowness 5 4 true"));
             c.push("execute anchored eyes run tp @s ^ ^ ^12".to_owned());
@@ -705,6 +704,7 @@ pub fn power_plan(ctx: &PowerContext) -> PowerPlan {
             c.push(effect("strength", secs, 2));
             c.push(effect("resistance", secs, 1));
             c.push(effect("speed", secs, 1));
+            c.push("effect clear @s minecraft:nausea".to_owned()); // dimension hops never make him dizzy
             c.push(on_hostiles(16, "effect give @s minecraft:glowing 15 0 true"));
             c.push(on_hostiles(16, "effect give @s minecraft:weakness 15 1 true"));
             c.push(particle("totem_of_undying", 1.0, 1.0, 0.5, 80));

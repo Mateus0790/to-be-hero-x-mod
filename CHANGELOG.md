@@ -4,15 +4,15 @@
 
 Poderes dos heróis revisados com a wiki de *To Be Hero X* / hero powers reviewed against the wiki.
 
-- **Nice**: soco com as manoplas douradas no inimigo mais próximo. / gold-gauntlet punch.
-- **Lucky Cyan**: flechas que nunca erram, bênção de sorte para jogadores por perto; sem raios. / arrows that never miss, luck for nearby players; no lightning.
-- **Queen**: "Stop" (inimigos parados), levitação, "Shield" e lanças "Meteorite". / Stop, levitation, Shield and Meteorite spears.
-- **Ghostblade**: mudo, pulos longos, resiste ao Medo; multidão ainda dá enjoo. / mute, long leaps, resists Fear; crowds still make him sick.
+- **Nice**: armadura dourada, aura dourada que aumenta a força e soco com as manoplas. / golden armor, golden strength aura and gauntlet punch.
+- **Lucky Cyan**: sem aleatoriedade nem raios; flechas que nunca erram, barreira de spray, sorte para quem está perto e o ioiô que revela inimigos. / nothing random, no lightning; arrows that never miss, spray barrier, luck for nearby players, locating yo-yo.
+- **Queen**: voa, recupera-se rápido, "Stop", levitação, "Shield" e lanças "Meteorite" com "Lock On". / flies, regenerates, Stop, levitation, Shield, Meteorite and Lock On.
+- **Ghostblade**: sem invisibilidade (não é da wiki); mudo, pulos longos, resiste ao Medo; multidão ainda dá enjoo. / no invisibility (not in the wiki); mute, leaps, resists Fear.
 - **Dragon Boy**: devolve em dobro o dano recebido; transforma-se após muito dano; rejeita o Medo. / returns damage twofold, transforms after heavy damage, rejects Fear.
-- **Loli**: armadura Gecko (imune a Medo), taco-foguete e mísseis. / Gecko armor (Fear-proof), rocket bat and missiles.
-- **Johnny**: Little Johnny lança o bumerangue; Big Johnny é imune ao Medo. / boomerang; Big Johnny Fear-proof.
-- **Ahu**: personas acrobata, caratê e cuspidor de fogo (truques de circo). / acrobat, karate and fire-breather personas.
-- **X**: um estalar de dedos achata os inimigos mais próximos antes do teleporte. / a snap flattens the nearest enemies before the teleport.
+- **Loli**: armadura Gecko (imune ao Medo), escudos, taco-foguete e mísseis com adesivo. / Gecko armor (Fear-proof), shields, rocket bat and sticky missiles.
+- **Johnny**: Little Johnny lança bumerangue e bomba de fumaça; Big Johnny é imune ao Medo. / boomerang and smoke bomb; Big Johnny Fear-proof.
+- **Ahu**: personas acrobata (machado), caratê e cuspidor de fogo. / acrobat (axe), karate and fire-breather personas.
+- **X**: um estalar de dedos achata os inimigos mais próximos antes do teleporte; sem enjoo. / a snap flattens the nearest enemies before the teleport; no dizziness.
 
 ## v0.1.0
 

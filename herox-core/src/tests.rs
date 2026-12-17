@@ -227,12 +227,26 @@ fn dragon_boy_returns_pain_twofold() {
 }
 
 #[test]
-fn lucky_cyans_arrows_never_miss_and_nothing_is_struck_by_lightning() {
+fn lucky_cyans_arrows_never_miss_and_luck_is_not_random() {
+    let first = plan_of(Hero::LuckyCyan, 500, 0, 0);
     for roll in 0..100 {
         let plan = plan_of(Hero::LuckyCyan, 500, 0, roll);
         assert!(plan.iter().any(|c| c.contains("minecraft:arrow by")), "roll {roll}");
         assert!(!plan.iter().any(|c| c.contains("lightning")), "roll {roll}");
+        assert_eq!(plan, first, "luck never depends on a roll");
     }
+}
+
+#[test]
+fn nice_has_golden_armor_and_a_power_amplification() {
+    let plan = plan_of(Hero::Nice, 500, 0, 0);
+    assert!(plan.iter().any(|c| c.contains("absorption")));
+    assert!(plan.iter().any(|c| c.contains("strength 5 4")));
+}
+
+#[test]
+fn ghostblade_is_not_invisible() {
+    assert!(!plan_of(Hero::Ghostblade, 500, 0, 0).iter().any(|c| c.contains("invisibility")));
 }
 
 #[test]
