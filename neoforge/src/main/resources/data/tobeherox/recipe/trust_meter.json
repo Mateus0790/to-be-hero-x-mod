@@ -7,8 +7,12 @@
     " G "
   ],
   "key": {
-    "G": "minecraft:gold_ingot",
-    "C": "minecraft:clock"
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "C": {
+      "item": "minecraft:clock"
+    }
   },
   "result": {
     "id": "tobeherox:trust_meter",

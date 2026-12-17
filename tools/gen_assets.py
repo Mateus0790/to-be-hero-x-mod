@@ -240,7 +240,7 @@ HOSTILE = [
 PLATFORMS = {
     # name: (resources root, entity tag folder, recipe folder, recipe dialect)
     "horizon": ("horizon", "entity_type", "recipe", "modern"),
-    "neoforge": ("neoforge/src/main/resources", "entity_type", "recipe", "modern"),
+    "neoforge": ("neoforge/src/main/resources", "entity_type", "recipe", "1.21.1"),
     "forge": ("forge/src/main/resources", "entity_types", "recipes", "legacy"),
 }
 
@@ -318,6 +318,16 @@ def lang(code):
 
 
 def recipe(dialect):
+    # 26.3 (Horizon): ingredients are plain ids. 1.21.1: ingredients are {"item": ...} objects but
+    # the result already uses "id". 1.20.1: objects, and the result uses "item".
+    if dialect == "1.21.1":
+        return {
+            "type": "minecraft:crafting_shaped",
+            "category": "misc",
+            "pattern": [" G ", "GCG", " G "],
+            "key": {"G": {"item": "minecraft:gold_ingot"}, "C": {"item": "minecraft:clock"}},
+            "result": {"id": f"{MOD}:trust_meter", "count": 1},
+        }
     if dialect == "modern":
         return {
             "type": "minecraft:crafting_shaped",
