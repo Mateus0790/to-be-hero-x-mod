@@ -36,6 +36,10 @@ public final class HeroGameTests {
 
     private static final String NS = "tobeherox";
     private static final String ROOM = "empty"; // tobeherox:herogametests.empty
+    // Ticks between placing the room and starting a test. Without them, on 1.20.1 a mob spawned in
+    // a chunk that has only just loaded is sometimes not yet visible to @e selectors (seen as a
+    // flaky "the zombie wasn't hurt" in CI, 1 run in 6), so the power's command missed it.
+    private static final long SETUP = 20;
 
     // --- helpers ---------------------------------------------------------------------------
 
@@ -55,6 +59,14 @@ public final class HeroGameTests {
         return zombie;
     }
 
+    /** Where things were, for failure messages. */
+    private static String where(ServerPlayer player, Zombie zombie) {
+        return String.format(" (player at %.1f %.1f %.1f, zombie at %.1f %.1f %.1f, distance %.2f, zombie health %.1f/%.1f, removed %s, invulnerable time %d, zombies seen nearby %d)",
+                player.getX(), player.getY(), player.getZ(), zombie.getX(), zombie.getY(), zombie.getZ(),
+                player.distanceTo(zombie), zombie.getHealth(), zombie.getMaxHealth(), zombie.isRemoved(), zombie.invulnerableTime,
+                player.serverLevel().getEntitiesOfClass(Zombie.class, player.getBoundingBox().inflate(6)).size());
+    }
+
     private static void leave(GameTestHelper helper, ServerPlayer player) {
         MinecraftServer server = helper.getLevel().getServer();
         server.getPlayerList().remove(player);
@@ -71,7 +83,7 @@ public final class HeroGameTests {
     // --- the commands the rules produce ----------------------------------------------------
 
     /** Every distinct command the rules can produce parses with this version's dispatcher. */
-    @GameTest(templateNamespace = NS, template = ROOM, batch = "commands")
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "commands")
     public static void everyCommandParses(GameTestHelper helper) {
         ServerPlayer player = player(helper, 100, 0, Hero.NICE);
         MinecraftServer server = helper.getLevel().getServer();
@@ -96,7 +108,7 @@ public final class HeroGameTests {
     }
 
     /** The scoreboard objectives exist once the server has ticked. */
-    @GameTest(templateNamespace = NS, template = ROOM, batch = "setup")
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "setup")
     public static void objectivesAreSetUp(GameTestHelper helper) {
         helper.succeedWhen(() -> {
             for (String name : new String[] {"herox_trust", "herox_dmg", "herox_tmp"}) {
@@ -106,7 +118,7 @@ public final class HeroGameTests {
     }
 
     /** The Trust Meter recipe loaded (each version has its own recipe format). */
-    @GameTest(templateNamespace = NS, template = ROOM, batch = "recipe")
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "recipe")
     public static void trustMeterRecipeLoads(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
         check(helper, server.getRecipeManager().byKey(ResourceLocation.tryParse("tobeherox:trust_meter")).isPresent(),
@@ -115,7 +127,7 @@ public final class HeroGameTests {
     }
 
     /** {@code /herox} works for a player, and choosing a hero hands out its emblem. */
-    @GameTest(templateNamespace = NS, template = ROOM, batch = "herox_command")
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "herox_command")
     public static void heroxCommandChoosesAndGivesEmblem(GameTestHelper helper) {
         ServerPlayer player = player(helper, 100, 0, null);
         for (String c : new String[] {"herox", "herox status", "herox ranking", "herox choose queen"}) runAs(player, c);
@@ -137,7 +149,7 @@ public final class HeroGameTests {
 
     // --- every hero's power ----------------------------------------------------------------
 
-    @GameTest(templateNamespace = NS, template = ROOM, batch = "nice")
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "nice")
     public static void niceFlies(GameTestHelper helper) {
         ServerPlayer player = player(helper, 500, 0, Hero.NICE);
         HeroService.usePower(player, Hero.NICE);
@@ -148,7 +160,7 @@ public final class HeroGameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = NS, template = ROOM, batch = "lucky_cyan")
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "lucky_cyan")
     public static void luckyCyanIsLucky(GameTestHelper helper) {
         ServerPlayer player = player(helper, 500, 0, Hero.LUCKY_CYAN);
         HeroService.usePower(player, Hero.LUCKY_CYAN);
@@ -157,33 +169,33 @@ public final class HeroGameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = NS, template = ROOM, batch = "queen")
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "queen")
     public static void queenShieldsAndLiftsEnemies(GameTestHelper helper) {
         ServerPlayer player = player(helper, 500, 0, Hero.QUEEN);
         Zombie zombie = zombie(helper);
         HeroService.usePower(player, Hero.QUEEN);
         check(helper, player.hasEffect(MobEffects.ABSORPTION), "Queen: no shield (absorption)");
         check(helper, player.hasEffect(MobEffects.DAMAGE_RESISTANCE), "Queen: no resistance");
-        check(helper, zombie.hasEffect(MobEffects.LEVITATION), "Queen: the zombie isn't lifted");
+        check(helper, zombie.hasEffect(MobEffects.LEVITATION), "Queen: the zombie isn't lifted" + where(player, zombie));
         check(helper, zombie.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Queen: the zombie isn't slowed");
         leave(helper, player);
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = NS, template = ROOM, batch = "ghostblade")
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "ghostblade")
     public static void ghostbladeSlashes(GameTestHelper helper) {
         ServerPlayer player = player(helper, 500, 0, Hero.GHOSTBLADE);
         Zombie zombie = zombie(helper);
         HeroService.usePower(player, Hero.GHOSTBLADE);
         check(helper, player.hasEffect(MobEffects.MOVEMENT_SPEED), "Ghostblade: no speed");
         check(helper, player.hasEffect(MobEffects.INVISIBILITY), "Ghostblade: no invisibility");
-        check(helper, zombie.getHealth() < zombie.getMaxHealth(), "Ghostblade: the zombie wasn't hurt");
+        check(helper, zombie.getHealth() < zombie.getMaxHealth(), "Ghostblade: the zombie wasn't hurt" + where(player, zombie));
         check(helper, !player.hasEffect(MobEffects.CONFUSION), "Ghostblade: nausea with no crowd");
         leave(helper, player);
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = NS, template = ROOM, batch = "dragon_boy")
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "dragon_boy")
     public static void dragonBoyFeedsOnPain(GameTestHelper helper) {
         ServerPlayer player = player(helper, 500, 0, Hero.DRAGON_BOY);
         Zombie zombie = zombie(helper);
@@ -191,12 +203,12 @@ public final class HeroGameTests {
         HeroService.usePower(player, Hero.DRAGON_BOY);
         check(helper, player.hasEffect(MobEffects.DAMAGE_BOOST), "Dragon Boy: pain didn't give strength");
         check(helper, player.hasEffect(MobEffects.FIRE_RESISTANCE), "Dragon Boy: no fire resistance");
-        check(helper, zombie.getHealth() < zombie.getMaxHealth(), "Dragon Boy: the breath didn't hurt the zombie");
+        check(helper, zombie.getHealth() < zombie.getMaxHealth(), "Dragon Boy: the breath didn't hurt the zombie" + where(player, zombie));
         leave(helper, player);
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = NS, template = ROOM, batch = "dragon_boy_no_pain")
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "dragon_boy_no_pain")
     public static void dragonBoyWithoutPainIsWeak(GameTestHelper helper) {
         ServerPlayer player = player(helper, 500, 0, Hero.DRAGON_BOY);
         runAs(player, "scoreboard players set @s herox_dmg 0");
@@ -206,7 +218,7 @@ public final class HeroGameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = NS, template = ROOM, batch = "loli")
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "loli")
     public static void loliSuitsUp(GameTestHelper helper) {
         ServerPlayer player = player(helper, 500, 0, Hero.LOLI);
         HeroService.usePower(player, Hero.LOLI);
@@ -216,7 +228,7 @@ public final class HeroGameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = NS, template = ROOM, batch = "loli_no_trust")
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "loli_no_trust")
     public static void loliNeedsNoTrust(GameTestHelper helper) {
         ServerPlayer player = player(helper, 0, 0, Hero.LOLI);
         HeroService.usePower(player, Hero.LOLI);
@@ -225,7 +237,7 @@ public final class HeroGameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = NS, template = ROOM, batch = "johnny")
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "johnny")
     public static void littleJohnnyCallsWolves(GameTestHelper helper) {
         ServerPlayer player = player(helper, 500, 0, Hero.JOHNNY);
         HeroService.usePower(player, Hero.JOHNNY);
@@ -240,7 +252,7 @@ public final class HeroGameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = NS, template = ROOM, batch = "ahu")
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "ahu")
     public static void ahuChangesPersona(GameTestHelper helper) {
         ServerPlayer player = player(helper, 500, 0, Hero.AHU);
         HeroService.usePower(player, Hero.AHU);
@@ -250,13 +262,13 @@ public final class HeroGameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = NS, template = ROOM, batch = "x")
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "x")
     public static void xImaginesVictory(GameTestHelper helper) {
         ServerPlayer player = player(helper, 5000, 0, Hero.X);
         Zombie zombie = zombie(helper);
         HeroService.usePower(player, Hero.X);
         check(helper, player.hasEffect(MobEffects.REGENERATION), "X: no regeneration");
-        check(helper, zombie.hasEffect(MobEffects.GLOWING), "X: the zombie doesn't glow");
+        check(helper, zombie.hasEffect(MobEffects.GLOWING), "X: the zombie doesn't glow" + where(player, zombie));
         check(helper, zombie.hasEffect(MobEffects.WEAKNESS), "X: the zombie isn't weakened");
         leave(helper, player);
         helper.succeed();
@@ -264,7 +276,7 @@ public final class HeroGameTests {
 
     // --- refusals --------------------------------------------------------------------------
 
-    @GameTest(templateNamespace = NS, template = ROOM, batch = "no_trust")
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "no_trust")
     public static void noTrustNoPower(GameTestHelper helper) {
         ServerPlayer player = player(helper, 0, 0, Hero.NICE);
         HeroService.usePower(player, Hero.NICE);
@@ -273,7 +285,7 @@ public final class HeroGameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = NS, template = ROOM, batch = "not_x")
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "not_x")
     public static void onlyTheCrownedXUsesX(GameTestHelper helper) {
         ServerPlayer player = player(helper, 500, 0, Hero.X); // #1, but under 1000 trust: not crowned
         HeroService.usePower(player, Hero.X);
@@ -282,7 +294,7 @@ public final class HeroGameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = NS, template = ROOM, batch = "wrong_emblem")
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "wrong_emblem")
     public static void anotherHerosEmblemDoesNothing(GameTestHelper helper) {
         ServerPlayer player = player(helper, 500, 0, Hero.LOLI);
         HeroService.usePower(player, Hero.NICE);
@@ -292,7 +304,7 @@ public final class HeroGameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = NS, template = ROOM, batch = "cooldown")
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "cooldown")
     public static void powersHaveCooldowns(GameTestHelper helper) {
         ServerPlayer player = player(helper, 500, 0, Hero.AHU);
         HeroService.usePower(player, Hero.AHU);
@@ -304,7 +316,7 @@ public final class HeroGameTests {
 
     // --- trust, fear, death ----------------------------------------------------------------
 
-    @GameTest(templateNamespace = NS, template = ROOM, batch = "kills")
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "kills")
     public static void killsMoveTrustAndFear(GameTestHelper helper) {
         ServerPlayer player = player(helper, 100, 0, Hero.NICE);
         HeroService.onDeath(zombie(helper), player);
@@ -321,7 +333,7 @@ public final class HeroGameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = NS, template = ROOM, batch = "death")
+    @GameTest(templateNamespace = NS, template = ROOM, setupTicks = SETUP, batch = "death")
     public static void dyingCostsTrust(GameTestHelper helper) {
         ServerPlayer player = player(helper, 300, 0, Hero.NICE);
         HeroService.onDeath(player, null);
