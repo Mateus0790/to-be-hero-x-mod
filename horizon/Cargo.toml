@@ -21,4 +21,4 @@ exclude = ["herox-core"]
 
 # The SDK build this mod is made for: `cargo horizon-mod update` moves it.
 [package.metadata.horizon]
-sdk = "1a850434fb403e9f03915a25296b8044f6eb291e"
+sdk = "7ec3f5b46c2cd06bff377e8080bffef3e7edff19"

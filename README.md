@@ -45,7 +45,7 @@ tools/check_parity.sh
 
 # Horizon (wasm)
 cargo install --locked --git https://github.com/horizon-rust/horizon \
-  --rev 1a850434fb403e9f03915a25296b8044f6eb291e cargo-horizon-mod
+  --rev 7ec3f5b46c2cd06bff377e8080bffef3e7edff19 cargo-horizon-mod
 (cd horizon && cargo horizon-mod build --wasm)
 
 # NeoForge / Forge (JDK 21)
