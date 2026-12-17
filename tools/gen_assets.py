@@ -357,10 +357,8 @@ def main():
                     os.path.join(data, "horizon", "item", f"{name}.json"),
                     {
                         "template": "minecraft:stick",
-                        "components": {
-                            "minecraft:max_stack_size": 1,
-                            "minecraft:rarity": "uncommon" if name == "trust_meter" else "epic",
-                        },
+                        "max_stack_size": 1,
+                        "rarity": "uncommon" if name == "trust_meter" else "epic",
                     },
                 )
         for code in LANG:
