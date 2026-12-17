@@ -88,7 +88,7 @@ and uploads the files as workflow artifacts.
 | Rules (`herox-core`) | 14 unit tests |
 | Rust ↔ Java parity | identical output on 17,664 lines |
 | NeoForge 1.21.1 and Forge 1.20.1 | built, then **21 in-game tests** on a real server: a mock player uses every hero's power next to a zombie (effects, wolves, damage), kills/death move Trust and Fear, `/herox` works, the recipe loads, and all 357 commands the rules can produce parse with that version's command parser |
-| Horizon (26.3) | builds the `.hmod` package; not play-tested in game yet — reports welcome |
+| Horizon (26.3) | builds the `.hmod` package; all 347 commands the mod sends load on Mojang's vanilla 26.3 server (the version Horizon reimplements). Not play-tested inside Horizon yet — reports welcome |
 
 ---
 

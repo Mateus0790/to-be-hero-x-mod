@@ -24,6 +24,9 @@ tools/gen_gametest_data.py  generates the tests' command list and test room
    recipe. `everyCommandParses` runs every command the rules can produce through that Minecraft
    version's command parser, which is how a command written for one version is caught on another.
    The server's exit code is the number of failed tests, so CI fails on any of them.
+4. `tools/check_commands_vanilla.py 26.3`: for Horizon, which reimplements vanilla 26.3, every
+   command is written as a data pack function and loaded by Mojang's 26.3 server; a function that
+   doesn't parse is refused at load. A deliberately broken control function proves the check ran.
 
 Every power is a **plan**: a list of vanilla commands run silently *as the player* with
 permission level 2. The rules decide the plan; each loader only runs it. That is why the
